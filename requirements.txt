@@ -1,0 +1,2 @@
+# Initial documentation-only scaffold: no runtime dependencies yet.
+# Pin dependencies when the implementation has been installed and tested.

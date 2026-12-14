@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+*.joblib
+*.pkl
+*.sqlite
+*.db
+.DS_Store
+.coverage
+htmlcov/
