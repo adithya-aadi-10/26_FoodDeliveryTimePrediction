@@ -11,9 +11,9 @@ Predict food delivery time in minutes using distance, restaurant preparation tim
 Python 3.11, pandas, scikit-learn, PostgreSQL, SQLAlchemy, FastAPI, Streamlit and pytest. Only add further libraries as needed.
 
 ## Team
-- Katamoni Adithya — coordination and proposed ML lead
-- Varshenee Thiruvenkatam — responsibilities to be agreed
-- Sai Kishen K M — responsibilities to be agreed
+- Varshenee Thiruvenkatam
+- Katamoni Adithya
+- Sai Kishen K M
 
 Each teammate should commit meaningful work using their own GitHub identity. Module assignments are provisional until agreed.
 
