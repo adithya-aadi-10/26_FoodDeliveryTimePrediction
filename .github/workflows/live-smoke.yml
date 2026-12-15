@@ -1,0 +1,37 @@
+name: Deployed service smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/live-smoke.yml"]
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check public backend, predict and Streamlit health
+        run: |
+          python - <<'PY'
+          import json,time,urllib.request,urllib.error
+          api="https://food-delivery-time-api-26.onrender.com"
+          ui="https://food-delivery-time-ui-26.onrender.com"
+          payload={"order_timestamp":"2026-12-15T12:00:00","distance_km":5,"preparation_time_min":12,"rider_rating":4.5,"active_orders":2,"weather":"Clear","traffic_level":"Medium","vehicle_type":"Motorcycle","city_zone":"Urban","rider_id":42}
+          def request(url,data=None):
+              headers={"Content-Type":"application/json"} if data else {}
+              with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(data).encode() if data else None,headers=headers),timeout=25) as resp:
+                  text=resp.read(20000).decode()
+                  return resp.status,text
+          for name,url,data in [("api_health",api+"/health",None),("api_predict",api+"/predict",payload),("ui_health",ui+"/_stcore/health",None)]:
+              for attempt in range(45):
+                  try:
+                      status,body=request(url,data)
+                      assert status==200,(status,body[:300])
+                      if name=="api_predict":
+                          assert float(json.loads(body)["predicted_delivery_time_min"])>0
+                      if name=="api_health": assert json.loads(body)["status"]=="ok"
+                      print(name,status,body[:200])
+                      break
+                  except (Exception) as error:
+                      print(name,"attempt",attempt+1,str(error)[:200],flush=True)
+                      if attempt==44: raise
+                      time.sleep(15)
+          PY
