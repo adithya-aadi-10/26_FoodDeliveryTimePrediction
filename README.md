@@ -26,3 +26,13 @@ Team 26: Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M. Individual c
 
 ## Verified full-scale results
 Validation MAE (minutes): median 9.175163, random forest 2.524895, deep random forest 2.530837, XGBoost 2.439382, tuned XGBoost 2.439028. Selected tuned XGBoost; test MAE 2.440083; festival MAE 2.484758. Synthetic data only. [Execution evidence](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49471715654).
+
+## Latest verified SQL-history model (v2)
+[Full evaluation run](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389): XGBoost selected, test MAE 2.444409 min, festival MAE 2.485466 min, six tests passed, 550,000 synthetic orders loaded. These supersede the earlier model results for the current implementation.
+
+| Query | Before index (ms) | After index (ms) | Speedup |
+|---|---:|---:|---:|
+| Rider/time | 31.350 | 0.275 | 114x |
+| Zone/time | 32.749 | 0.443 | 73.9x |
+
+Single CI benchmark run; cache and hardware effects are not controlled. Offline historical features use frozen SQLite aggregates from completed early-training orders, not live PostgreSQL outcomes. Public hosting is not yet verified.
