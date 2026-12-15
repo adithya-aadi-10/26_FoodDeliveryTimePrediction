@@ -34,6 +34,8 @@
 | **Festival shift** | **50,000** | Later synthetic distribution-shift slice |
 | **Original sealed test** | **75,000** | 15% chronologically later than training/validation |
 | **Normal test MAE** | **2.4374 min** | Tuned XGBoost, simulated orders |
+| **Fresh 2027 confirmation MAE** | **2.4227 min** | Separate 40K-order generator/seed; model frozen |
+| **Future naive baseline** | **9.1988 min** | Same 2027 confirmation rows |
 | **Naive baseline MAE** | **9.1971 min** | Median-duration predictor on the *same* held-out orders |
 | **Relative reduction in MAE** | **73.5%** | Versus that naive baseline, synthetic only |
 | **Festival test MAE** | **2.4806 min** | Synthetic festival conditions |
@@ -44,6 +46,8 @@
 <p align="center">
   <img src="docs/assets/mae-comparison.svg" width="100%" alt="Bar chart: baseline versus tuned XGBoost MAE on normal and festival synthetic test slices, plus combined disruption" />
 </p>
+
+The fresh 2027 confirmation achieved **2.4227 min** MAE against a **9.1988 min** naive baseline (73.66% relative MAE reduction). The generator seed and hashes were committed before evaluation; [see recorded CI evidence](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49500506489) and [machine-readable result](docs/future_confirmation.json). It uses the **same synthetic family** as training, so this is not real-world generalisation evidence.
 
 The combined simulated kitchen-backlog + rider-shortage stress scenario increases the model's MAE to **6.04 minutes**; the app explicitly displays this failure mode rather than hiding it.
 
@@ -223,7 +227,7 @@ The organisers **do not** provide a hidden test CSV. These are self-supplied tes
 | Teammate | Verified ownership |
 |:--|:--|
 | Katamoni Adithya | Repository project direction and AI-assisted implementation/deployment coordination; personally reviewed code/commits must be confirmed. |
-| Varshenee Thiruvenkatam | **Awaiting member-confirmed code ownership / account-specific commit evidence.** |
+| Varshenee Thiruvenkatam | GitHub account **[Varshenee](https://github.com/Varshenee)** authored [feature integration commit fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0); personal code explanation still needs team verification. |
 | Sai Kishen K M | **Awaiting member-confirmed code ownership / account-specific commit evidence.** |
 
 No assistant can honestly create independent human commits, verify teammates' understanding, or submit a team form without the team's input. Complete [team review and final freeze checklist](docs/TEAM_REVIEW_CHECKLIST.md) and [submission checklist](docs/submission.md) before the deadline.
