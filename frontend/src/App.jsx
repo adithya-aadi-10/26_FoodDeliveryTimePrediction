@@ -338,7 +338,7 @@ export default function App() {
         <SectionHeading kicker="01 / PREDICTION WORKSPACE" title="Delivery time estimator" subtitle="Set the delivery conditions and let the live model calculate your estimated arrival time."/>
         <div className="studio-grid">
           <section className="panel input-panel">
-            <div className="panel-heading"><div className="panel-heading-icon"><SlidersHorizontal size={19}/></div><div><h3>Delivery parameters</h3><p>Configure a real-time prediction request</p></div><Pill>9 INPUTS</Pill></div>
+            <div className="panel-heading"><div className="panel-heading-icon"><SlidersHorizontal size={19}/></div><div><h3>Delivery parameters</h3><p>Configure a real-time prediction request</p></div><Pill>10 INPUTS</Pill></div>
             <form onSubmit={runPrediction}>
               <div className="form-group-heading"><span>01</span> ROUTE & PREPARATION</div>
               <div className="form-grid">
