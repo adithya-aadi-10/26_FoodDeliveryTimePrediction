@@ -8,7 +8,7 @@
 6. **Synthetic shift.** Festival demand, weather and traffic distributions are simulated; results do not establish robustness to real holidays, cities or extreme events.
 7. **Interpretation.** Permutation importance measures predictive sensitivity. Scenario comparisons hold inputs fixed but cannot show causal savings from policy changes.
 8. **Security and privacy.** Public unauthenticated demo endpoints are unsuitable for customer personal information, billing or real dispatch decisions. No credentials or real customer records are used.
-9. **Team contributions.** Repository owners and actual commits must verify each human contributor's work; no fabricated equal-contribution claims.
+9. **Team contributions.** Roles and descriptions for Varshenee Thiruvenkatam, Katamoni Adithya and Sai Kishen K M are team-confirmed in [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md). Independent GitHub authorship and individual account attribution are separate evidence checks, and AI assistance is disclosed; no fabricated commits or equal-work claims.
 10. **Database benchmark.** PostgreSQL query plans are from ephemeral CI; costs and timings are specific to the sample and runner. Partitioning is demonstrated on a secondary table, not used for the live API.
 
 The delivery window uses a traffic and distance group radius with a global fallback for sparse groups. Distribution shifts can lower its coverage. Scripted replay and queue delays measure sensitivity under stated assumptions.
