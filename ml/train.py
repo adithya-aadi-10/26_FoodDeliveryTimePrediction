@@ -13,8 +13,10 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 from xgboost import XGBRegressor
 
+from ml.history import fit_history, attach_history, COLS
+
 TARGET = "actual_delivery_time_min"
-NUM = ["distance_km","preparation_time_min","rider_rating","active_orders","hour","weekday","peak"]
+NUM = ["distance_km","preparation_time_min","rider_rating","active_orders","hour","weekday","peak"]+COLS
 CAT = ["weather","traffic_level","vehicle_type","city_zone","distance_band"]
 
 def features(df):
@@ -24,6 +26,8 @@ def features(df):
     x["weekday"] = ts.dt.dayofweek
     x["peak"] = x["hour"].isin([12,13,19,20,21]).astype(int)
     x["distance_band"] = pd.cut(x["distance_km"], [-float("inf"),3,7,float("inf")], labels=["short","medium","long"]).astype(object)
+    for col in COLS:
+        if col not in x: x[col]=0 if col.endswith("count") else float("nan")
     return x[NUM+CAT]
 
 def pipeline(model):
@@ -42,6 +46,9 @@ def main():
         assert df[TARGET].notna().all() and (df[TARGET]>0).all()
     assert train.order_timestamp.max() <= val.order_timestamp.min()
     assert val.order_timestamp.max() <= test.order_timestamp.min()
+    history,cutoff=fit_history(train)
+    train=attach_history(train.loc[pd.to_datetime(train.order_timestamp)>=cutoff],history)
+    val,test,festival=[attach_history(d,history) for d in [val,test,festival]]
     candidates={"median":DummyRegressor(strategy="median"),"random_forest":RandomForestRegressor(n_estimators=60,max_depth=14,min_samples_leaf=5,n_jobs=4,random_state=42),"xgboost":XGBRegressor(n_estimators=250,max_depth=6,learning_rate=.08,tree_method="hist",n_jobs=4,random_state=42)}
     candidates.update({"random_forest_deep":RandomForestRegressor(n_estimators=80,max_depth=20,min_samples_leaf=3,n_jobs=4,random_state=42),"xgboost_tuned":XGBRegressor(n_estimators=400,max_depth=8,learning_rate=.05,subsample=.9,colsample_bytree=.9,tree_method="hist",n_jobs=4,random_state=42)})
     scores={}; best=None; best_name=None
@@ -51,6 +58,7 @@ def main():
         if best_name is None or scores[name]<scores[best_name]:
             best,best_name=fitted,name
     a.output.mkdir(parents=True,exist_ok=True)
+    history.to_csv(a.output/"history.csv",index=False)
     joblib.dump(best,a.output/"model.joblib")
     results={"data_source":"synthetic","validation_mae":scores,"selected_model":best_name}
     for name,df in [("test",test),("festival",festival)]:
