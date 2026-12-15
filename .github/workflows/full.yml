@@ -1,0 +1,45 @@
+name: Full evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/full.yml'
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: delivery
+          POSTGRES_PASSWORD: local_demo_only
+          POSTGRES_DB: delivery
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U delivery" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://delivery:local_demo_only@localhost:5432/delivery
+      PGPASSWORD: local_demo_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-runtime.txt
+      - run: python run_all.py
+      - run: python database/load.py
+      - name: Benchmark indexes
+        run: |
+          mkdir -p reports
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/before_indexes.txt
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/indexes.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/after_indexes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-evaluation
+          path: |
+            models/metrics.json
+            reports/
+            predictions/synthetic_test.csv
