@@ -72,7 +72,7 @@ def main():
     ])
     for row in target_segments:
         report.append(
-            f"- **{row.feature}={row.segment}:** MAE {row.mae:.2f} min; n={row.count}."
+            f"- **{row['feature']}={row['segment']}:** MAE {row['mae']:.2f} min; n={row['count']}."
         )
     report.extend([
         "",
