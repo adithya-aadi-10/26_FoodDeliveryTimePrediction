@@ -36,3 +36,12 @@ Validation MAE (minutes): median 9.175163, random forest 2.524895, deep random f
 | Zone/time | 32.749 | 0.443 | 73.9x |
 
 Single CI benchmark run; cache and hardware effects are not controlled. Offline historical features use frozen SQLite aggregates from completed early-training orders, not live PostgreSQL outcomes. Public hosting is not yet verified.
+
+## Live deployed demonstration (15 December 2026)
+- **Streamlit interactive UI:** https://food-delivery-time-ui-26.onrender.com
+- **FastAPI interactive Swagger docs:** https://food-delivery-time-api-26.onrender.com/docs
+- **Backend health:** https://food-delivery-time-api-26.onrender.com/health
+- **Service deployment:** Render, Singapore region, free-tier web services. Free instances can spin down when idle.
+- **Live verification:** [public smoke-test workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/live-smoke.yml) checks API readiness, real prediction response, Streamlit health and browser end-to-end flow.
+- **Deployment builds:** FastAPI Docker image trains on **20,000 synthetic records** at build time; the 550,000-record GitHub Actions evaluation is separate. Do not conflate the model performance figures: large-scale 2.4444-minute MAE is *not* verified as the live service MAE.
+- **Inputs:** optional rider ID enables frozen rider-history lookup, which is computed from early training records. It does not query live operational rider outcomes. No real order data is used.
