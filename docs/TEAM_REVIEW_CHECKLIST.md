@@ -17,28 +17,40 @@ This checklist separates automated engineering evidence from human actions that 
 - [x] README charts, architecture diagrams, code/runbook links, pinned direct dependencies, Docker Compose services.
 - [ ] Verify current full-evaluation and deployment CI run conclusions **after final commit**, and save specific GitHub URLs/screenshots.
 
-## B. Human-only steps — do not fabricate
+## B. Confirmed contributions
 
-- [ ] **Katamoni Adithya:** confirm own GitHub commits, authored/reviewed components and explain ML pipeline/Render deployment without relying on generated descriptions.
+The team representative confirmed these three contributions and requested that Varshenee be listed first:
+
+| Team Member | Role | Contributions |
+|:--|:--|:--|
+| **Varshenee Thiruvenkatam** | **Advanced ML Research & Explainability** | XGBoost improvements, SHAP explainability, adaptive prediction intervals, temporal leakage fixes, festival stress testing, live order simulation, and transfer-learning research. |
+| **Katamoni Adithya** | **ML Research, Full-Stack Development & Deployment** | Synthetic dataset generation, ML pipeline development, feature engineering, Random Forest and XGBoost training and evaluation, React frontend, FastAPI backend, GitHub Actions, Render deployment, and documentation. |
+| **Sai Kishen K M** | **Database Validation & Testing** | PostgreSQL schema verification, SQL query validation, data-integrity checks, and prediction testing. |
+
+The role descriptions are **confirmed**. The separate task of mapping each member to distinct GitHub commits remains part of the submission evidence audit.
+
+## C. Final team review and submission steps
+
 - [x] **Varshenee Thiruvenkatam:** a commit from GitHub account [Varshenee](https://github.com/Varshenee) is verified, including [fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0).
-- [ ] **Varshenee:** personally confirm authored code, line ranges and interview explanation; a GitHub commit alone does not verify understanding.
-- [ ] **Sai Kishen K M:** push at least one meaningful original change from **their own GitHub account** and identify files/line ranges personally understood and reviewed.
-- [ ] Each person can run Python tests and explain one intentional data-leakage check or failing edge case they fixed.
-- [ ] Each person confirms the three AI-generated errors and actual fixes described in AI_USAGE.md, and records any additional genuinely human-observed issues under their actual identity.
-- [ ] Verify team form repository URL was submitted, correct track selected, repo publicly accessible/reviewer shared, deadline confirmed.
-- [ ] **Freeze:** judges use the last main-branch commit **before 18:00 event-day**. Do not assume a later commit counts.
-- [ ] Do a final fresh-clone rehearsal including Docker, sample prediction CSV and full README commands; capture evidence if a machine lacks Docker.
-- [ ] Confirm final live frontend/API URLs and version SHA correspond to the intended judged commit.
+- [x] **Katamoni Adithya:** [adithya-aadi-10](https://github.com/adithya-aadi-10) is the repository owner and has project commits.
+- [x] **Sai Kishen K M:** database validation and testing contribution was confirmed by the team representative.
+- [ ] Add Sai Kishen's separate GitHub username and commit evidence if the organisers require individual activity from every teammate.
+- [ ] Each member checks and can explain the components listed for their role and the documented AI-assisted changes.
+- [ ] Each person reviews the three AI-generated errors and actual fixes described in [AI_USAGE.md](../AI_USAGE.md), without inventing independent debugging.
+- [ ] Verify that organiser email/submission includes the repository link, team number 26, team size 3, and all three member names.
+- [ ] Confirm the event-day final commit cutoff with the organisers.
+- [ ] Rehearse a fresh clone, local run, sample CSV prediction and README commands.
+- [ ] Verify final React and FastAPI deployments against the intended `main` SHA.
 
-## Review template — fill using real evidence
+## GitHub attribution register (separate from confirmed roles)
 
-| Member | GitHub username | Own commit SHA/URL | Personally understood code | Issue fixed and how verified |
-|:--|:--|:--|:--|:--|
-| Katamoni Adithya | To confirm | To confirm | To confirm | To confirm |
-| Varshenee Thiruvenkatam | [Varshenee](https://github.com/Varshenee) | [fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) | Member to confirm | Member to confirm |
-| Sai Kishen K M | To confirm | To confirm | To confirm | To confirm |
+| Member | GitHub account | Commit evidence | Team-confirmed role |
+|:--|:--|:--|:--|
+| **Varshenee Thiruvenkatam** | [Varshenee](https://github.com/Varshenee) | [fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) | Advanced ML Research & Explainability |
+| **Katamoni Adithya** | [adithya-aadi-10](https://github.com/adithya-aadi-10) | [Repository commits](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commits/main/) | ML Research, Full-Stack Development & Deployment |
+| **Sai Kishen K M** | To record | Separate commit URL to record | Database Validation & Testing |
 
-**Do not manufacture commit authorship or attribute agent-generated work to a teammate who has not reviewed or contributed.**
+**Do not fabricate account ownership or claim manually authored code when it was produced through AI assistance.**
 
 ## Source-of-truth links
 
