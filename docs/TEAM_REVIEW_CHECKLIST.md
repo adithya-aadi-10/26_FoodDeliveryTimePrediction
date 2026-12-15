@@ -20,7 +20,7 @@ This checklist separates automated engineering evidence from human actions that 
 ## B. Human-only steps — do not fabricate
 
 - [ ] **Katamoni Adithya:** confirm own GitHub commits, authored/reviewed components and explain ML pipeline/Render deployment without relying on generated descriptions.
-- [ ] **Varshenee Thiruvenkatam:** push at least one meaningful original change from **their own GitHub account** and identify files/line ranges personally understood and reviewed.
+- [x] **Varshenee Thiruvenkatam:** a commit from GitHub account [Varshenee](https://github.com/Varshenee) is verified, including [fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0).\n- [ ] **Varshenee:** personally confirm authored code, line ranges and interview explanation; a GitHub commit alone does not verify understanding.
 - [ ] **Sai Kishen K M:** push at least one meaningful original change from **their own GitHub account** and identify files/line ranges personally understood and reviewed.
 - [ ] Each person can run Python tests and explain one intentional data-leakage check or failing edge case they fixed.
 - [ ] Each person confirms the three AI-generated errors and actual fixes described in AI_USAGE.md, and records any additional genuinely human-observed issues under their actual identity.
@@ -34,7 +34,7 @@ This checklist separates automated engineering evidence from human actions that 
 | Member | GitHub username | Own commit SHA/URL | Personally understood code | Issue fixed and how verified |
 |:--|:--|:--|:--|:--|
 | Katamoni Adithya | To confirm | To confirm | To confirm | To confirm |
-| Varshenee Thiruvenkatam | To confirm | To confirm | To confirm | To confirm |
+| Varshenee Thiruvenkatam | [Varshenee](https://github.com/Varshenee) | [fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) | Member to confirm | Member to confirm |
 | Sai Kishen K M | To confirm | To confirm | To confirm | To confirm |
 
 **Do not manufacture commit authorship or attribute agent-generated work to a teammate who has not reviewed or contributed.**
