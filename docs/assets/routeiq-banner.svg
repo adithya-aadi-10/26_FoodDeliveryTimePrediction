@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">RouteIQ food delivery intelligence</title><desc id="desc">Dark premium RouteIQ banner: delivery timeline, predictive modeling, and two connected route points.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101b23"/><stop offset=".57" stop-color="#182e2b"/><stop offset="1" stop-color="#0d1b22"/></linearGradient>
+ <linearGradient id="lime" x1="0" y1="0" x2="1"><stop stop-color="#e5ffae"/><stop offset="1" stop-color="#a8f0b7"/></linearGradient>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#5d7b71" stroke-opacity=".15"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+<rect width="1200" height="320" rx="24" fill="url(#grid)"/>
+<circle cx="1030" cy="55" r="98" fill="#b1ec7f" opacity=".13" filter="url(#glow)"/>
+<circle cx="650" cy="300" r="120" fill="#6fd2d7" opacity=".09" filter="url(#glow)"/>
+<rect x="42" y="42" width="51" height="51" rx="15" fill="url(#lime)"/>
+<path d="M58 79V56l12 6 12-6v24L70 74l-12 5Z" stroke="#14302a" fill="none" stroke-width="3.3" stroke-linejoin="round"/>
+<text x="110" y="84" font-family="Arial, sans-serif" font-size="48" font-weight="800" fill="#ecf5ee">Route<tspan fill="#baf186">IQ</tspan><tspan fill="#baf186">.</tspan></text>
+<text x="44" y="141" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f9ef">Delivery-time intelligence, engineered end to end.</text>
+<text x="44" y="172" font-family="Arial, sans-serif" font-size="15" fill="#a9c1b8">ValueHealth AI/ML Hackathon  ·  Track B  ·  Team 26</text>
+<g font-family="Arial,sans-serif" font-size="13" font-weight="600">
+ <rect x="44" y="220" width="154" height="37" rx="18" fill="#264235" stroke="#47765a"/><text x="62" y="244" fill="#d5f5ce">SQL history</text>
+ <rect x="209" y="220" width="143" height="37" rx="18" fill="#224044" stroke="#3f7375"/><text x="227" y="244" fill="#d1f2f4">XGBoost ML</text>
+ <rect x="363" y="220" width="142" height="37" rx="18" fill="#283d3f" stroke="#496b68"/><text x="381" y="244" fill="#e1f1ee">FastAPI</text>
+ <rect x="516" y="220" width="143" height="37" rx="18" fill="#29402f" stroke="#506b51"/><text x="534" y="244" fill="#e5f2d1">React UI</text>
+</g>
+<path d="M760 250C820 210 800 104 893 153S1022 210 1118 84" stroke="#aaf076" stroke-width="13" stroke-linecap="round" fill="none" opacity=".17"/>
+<path d="M760 250C820 210 800 104 893 153S1022 210 1118 84" stroke="url(#lime)" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="760" cy="250" r="17" fill="#233b30" stroke="#d7ff95" stroke-width="3"/><circle cx="760" cy="250" r="6" fill="#d7ff95"/>
+<circle cx="1118" cy="84" r="19" fill="#d7ff95"/><circle cx="1118" cy="84" r="7" fill="#1e3429"/>
+<rect x="870" y="174" width="145" height="53" rx="13" fill="#1d3432" stroke="#58766b"/>
+<text x="891" y="195" font-family="Arial,sans-serif" font-size="11" fill="#a5c6b7">PREDICTION</text>
+<text x="891" y="214" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#e4ffcb">ETA · insights</text>
+<path d="M0 319H1200" stroke="#b5eb8a" stroke-opacity=".4" stroke-width="2"/>
+</svg>
