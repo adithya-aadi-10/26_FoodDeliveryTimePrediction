@@ -35,11 +35,15 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/before_indexes.txt
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/indexes.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/after_indexes.txt
+      - name: Print benchmark evidence
+        run: cat reports/before_indexes.txt reports/after_indexes.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: full-evaluation
           path: |
             models/metrics.json
+            models/history.csv
+            models/model.joblib
             reports/
             predictions/synthetic_test.csv
