@@ -1,68 +1,89 @@
-# Team 26 — Food Delivery Time Prediction
+# RouteIQ — Food Delivery Time Prediction
+**Team 26 · ValueHealth AI/ML Hackathon · Track B (classical ML)**
 
-Value Health hackathon Track B. Synthetic-data demonstration of delivery ETA regression, database engineering and delay analysis.
+**[Live advanced React dashboard](https://food-delivery-time-ui-26.onrender.com)** · **[FastAPI Swagger docs](https://food-delivery-time-api-26.onrender.com/docs)** · **[Backend health](https://food-delivery-time-api-26.onrender.com/health)** · **[Source & CI](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions)**
 
-## Quick start
-Python 3.11, from repository root:
+> **Synthetic-data demonstration.** The organiser's actual labelled dev/hidden unlabelled test files were not supplied. Do not claim official hidden-test performance. The public Render model trains on approximately 20,000 synthetic historical orders; the separate GitHub Actions full evaluation uses 500,000 historical + 50,000 festival examples. Their measured errors are **not interchangeable**.
+
+## What this system does
+
+- **Prediction Studio:** Validated distance, estimated kitchen prep, order timestamp, traffic, weather, rider rating, workload, vehicle, zone and optional rider ID. Queries FastAPI for a delivery ETA and displays estimated arrival time.
+- **Scenario Explorer:** Recomputes live predictions under low/high traffic, rain and rider workload changes; charts model sensitivity and exports CSV. Not causal inference.
+- **Batch Scoring:** Upload unlabelled CSV, infer up to 2,500 orders from the React interface (API chunks of 250), inspect predicted-minute distribution and export one ETA per order in `order_id,predicted_delivery_time_min` format.
+- **Model Insights:** Live endpoint exposes selected demo model, actual synthetic demo MAE, validation permutation importance, high-error segments, festival robustness and operational recommendations.
+- **System Health:** Backend readiness, version, model fingerprint and linked deployment/repository status.
+
+## Requirement-by-requirement implementation
+
+| Track B requirement | Implementation / evidence |
+|---|---|
+| Clean and load data with proper types, constraints | `data/generate.py`, `database/schema.sql`, `database/load.py` |
+| Baseline regression, chronological train/validation | `ml/train.py`: median baseline, 70/15/15 time split |
+| Features: peak hours and distance bands | `ml/train.py:features` |
+| Historical features in SQL window functions | `ml/history.py` SQL completed-order rolling 20 + **strict** timestamp as-of join; PostgreSQL audit query in `database/features.sql` |
+| Compare ≥2 models and tune best | Random Forest / XGBoost variants, validation MAE selection |
+| Explain delay drivers and error segments | `ml/explain.py`, `GET /insights`, `reports/*` |
+| Festival-season distribution shift | `data/generate.py`, normal/festival held-out MAE |
+| Operations recommendations | `docs/operations-recommendations.md` and generated `reports/operations.md` |
+| Indexes with plans before/after on ~500k orders | `database/indexes.sql`, `database/benchmark.sql`; raw CI evidence artifacts |
+| Partition design and pruning demonstration | `database/partition_design.sql`; monthly ranges, EXPLAIN pruning |
+| API health, version, validation, logging and batch | `backend/main.py`, Swagger and pytest |
+| Production demo, reproducible setup and live URL | Docker backend + React/Nginx frontend on Render, pinned dependencies, GitHub Actions |
+| Unseen test predictions with no label use | `ml/predict.py`, `tests/test_submission.py` (requires official input to submit) |
+
+All work is scoped to **Track B**, not to the other four hackathon tracks.
+
+## Fresh-clone quick start
+
+Python 3.11+:
+
 ```bash
 pip install -r requirements-runtime.txt
 python run_all.py --rows 2000
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
-For the full configured dataset run `python run_all.py` (500,000 historical and 50,000 festival orders).
-Start the API with `python -m uvicorn backend.main:app --port 8000`. For the React frontend, use `cd frontend && npm install && npm run dev` (http://localhost:5173).
 
-## Architecture
-Synthetic generator -> chronological train/validation/test -> preprocessing -> median baseline, Random Forest and XGBoost configurations -> validation MAE selection -> test/festival evaluation -> model artifact -> FastAPI -> React/Vite dashboard (served by Nginx on Render).
-PostgreSQL scripts support data loading, historical completed-order features, indexing and optional monthly partitioning. See RUN.md.
+In a second terminal (Node 20+):
 
-## Outputs
-models/model.joblib, models/metrics.json, predictions/synthetic_test.csv, reports/feature_importance.csv, reports/segment_errors.csv, reports/robustness.json, reports/operations.md.
+```bash
+cd frontend
+npm install
+VITE_API_URL=http://localhost:8000 npm run dev
+```
 
-## Limitations and status
-Full synthetic evaluation passed in GitHub Actions run 49471715654: 550,000 records loaded into PostgreSQL, six tests passed, and the benchmark commands completed. Index timings are recorded below. Historical rider features are integrated using a training-only frozen SQL aggregation and passed to model inference; the live demo is not connected to a continuously updated historical database. Synthetic data is not real-world evidence or an official hidden test. Preparation time must be an estimate available at prediction time in a real deployment. Public demo services have been deployed on Render; refer to the live links below.
+Run `python run_all.py` without `--rows` to generate and evaluate 500,000 historical + 50,000 festival synthetic orders. Start PostgreSQL with `docker compose up -d db`, set `DATABASE_URL` from `.env.example`, then run `python database/load.py` and the documented SQL benchmarks. [Full runbook](docs/runbook.md).
 
-## Team and AI assistance
-Team 26: Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M. Individual contributions must be recorded from actual work, not inferred from this scaffold. ChatGPT assisted in generating the implementation. See AI_USAGE.md. Review, test and document actual corrections before submission.
+### Official unlabelled test scoring (once supplied)
 
-## Verified full-scale results
-Validation MAE (minutes): median 9.175163, random forest 2.524895, deep random forest 2.530837, XGBoost 2.439382, tuned XGBoost 2.439028. Selected tuned XGBoost; test MAE 2.440083; festival MAE 2.484758. Synthetic data only. [Execution evidence](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49471715654).
+```bash
+python -m ml.predict --input data/unseen_test.csv --output predictions/submission.csv
+```
 
-## Latest verified SQL-history model (v2)
-[Full evaluation run](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389): XGBoost selected, test MAE 2.444409 min, festival MAE 2.485466 min, six tests passed, 550,000 synthetic orders loaded. These supersede the earlier model results for the current implementation.
+Output is two columns — `order_id,predicted_delivery_time_min` — preserving input order. The existing `predictions/synthetic_test.csv` is **not** an official submission. [Submission checklist](docs/submission.md).
 
-| Query | Before index (ms) | After index (ms) | Speedup |
-|---|---:|---:|---:|
-| Rider/time | 31.350 | 0.275 | 114x |
-| Zone/time | 32.749 | 0.443 | 73.9x |
+## ML protocol and evidence
 
-Single CI benchmark run; cache and hardware effects are not controlled. Offline historical features use frozen SQLite aggregates from completed early-training orders, not live PostgreSQL outcomes. Public hosting is verified in live deployment CI.
+Training history uses SQL window `ROWS BETWEEN 19 PRECEDING AND CURRENT ROW` on events **completed before** the prediction timestamp. Predictions see only a rider's past completed orders, never the order being predicted. The model pipeline imputes numeric/categorical values, one-hot encodes categories, and selects the best regression model based solely on validation MAE. Permutation importance comes from validation, and festival results come from a separately generated later synthetic period.
 
-## Live deployed demonstration (15 December 2026)
-- **Advanced React interactive UI:** https://food-delivery-time-ui-26.onrender.com
-- **FastAPI interactive Swagger docs:** https://food-delivery-time-api-26.onrender.com/docs
-- **Backend health:** https://food-delivery-time-api-26.onrender.com/health
-- **Service deployment:** Render, Singapore region, free-tier web services. Free instances can spin down when idle.
-- **Live verification:** [public smoke-test workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/live-smoke.yml) checks API readiness, real prediction response, React frontend health, browser-based predictions and scenario comparisons.
-- **Deployment builds:** FastAPI Docker image trains on **20,000 synthetic records** at build time; the 550,000-record GitHub Actions evaluation is separate. Do not conflate the model performance figures: large-scale 2.4444-minute MAE is *not* verified as the live service MAE.
-- **Inputs:** optional rider ID enables frozen rider-history lookup, which is computed from early training records. It does not query live operational rider outcomes. No real order data is used.
+The earlier frozen-aggregate SQL-history model (before the corrected rolling window) achieved **2.4444 min** normal test MAE and **2.4855 min** festival test MAE on 550K synthetic records: [historical run 49477781389](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389). **Those figures are historical, not the new rolling-window model's score**. The updated [full evaluation workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/full.yml) generates its own current metrics and artifact bundle.
 
-### Historical Streamlit browser-to-API test (superseded by React)
-[GitHub Actions run 49484515081](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49484515081) passed on 15 Dec 2026: backend GET /health HTTP 200, POST /predict HTTP 200 returning 28.13 min for the sample order, Streamlit GET /_stcore/health HTTP 200, and Chromium opened the Streamlit form, submitted it and confirmed estimated delivery time rendered. [Browser screenshot artifact](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49484515081/artifacts/16853630844). Free hosting may cold-start after inactivity.
+### Database plan measurements (previous verified 550K-run)
 
-## RouteIQ — Advanced React Dashboard
-The production frontend has been rebuilt using **React 18 + Vite + Recharts + Lucide icons**, served via Nginx. It replaces the original basic Streamlit form while retaining the public URL.
+| PostgreSQL query | Before indexes | After indexes |
+|---|---:|---:|
+| Rider + timestamp lookup | 31.350 ms | 0.275 ms |
+| Zone + timestamp lookup | 32.749 ms | 0.443 ms |
 
-- **Prediction Studio:** Form with route distance, prep time, order timestamp, weather, traffic, rider rating, workload, zone and optional rider ID. Live ETA response, estimated arrival clock and prediction breakdown.
-- **Scenario Explorer:** Reissues live API calls with controlled changes in traffic, weather and rider workload; charts actual model outputs and allows CSV export.
-- **Model Insights:** Displays verified separate offline evaluation metrics and describes input features and leakage-avoiding methodology.
-- **System Health:** Checks backend health and version in the browser; links to Swagger docs and the repository.
-- Fully responsive, accessible labels, loading/error states and explicit synthetic-data caveats.
+Source: [CI execution run 49477781389](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389). Results depend on cache, runner and data selectivity. The new full workflow also tests explicit historical SQL features and month partition pruning. [Store and index rationale](docs/data-model.md).
 
-**Important:** No delivery-map navigation or production dispatch system is included. The full-scale offline evaluation MAE is not the accuracy of the smaller separately trained live demonstration model. Generated scenario differences are model sensitivities, not causal estimates.
+## Architecture and documentation
 
-[React frontend production build workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/frontend-build.yml) · [Live browser E2E workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/live-smoke.yml)
+- [Architecture](docs/architecture.md) · [Data model and SQL](docs/data-model.md) · [API contract](docs/api.md)
+- [Evaluation and error analysis](docs/evaluation.md) · [Operations recommendations](docs/operations-recommendations.md)
+- [Runbook](docs/runbook.md) · [Known limitations](docs/limitations.md) · [Submission checklist](docs/submission.md) · [AI usage and concrete corrections](AI_USAGE.md)
 
-### Verified advanced React end-to-end test — 15 December 2026
-[Successful live Chromium workflow run](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49486921889) confirms HTTP 200 for the FastAPI and React health checks, a positive prediction, production React rendering, interactive prediction submission, live what-if scenario comparisons, downloadable CSV export, and Model Insights navigation. [View browser screenshots](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49486921889/artifacts/16852979722).
+## Team and disclosures
 
-The React build and backend Python syntax verification also passed in [GitHub Actions](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/frontend-build.yml). The new dashboard is currently served from https://food-delivery-time-ui-26.onrender.com.
+Team 26: **Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M**. AI assistance generated and modified much of this repository under user direction; each person's actual technical work and independent GitHub commits must be verified, not invented. Three real AI-generated mistakes and the observed fixes are documented in [AI_USAGE.md](AI_USAGE.md).
+
+**Limits:** No real-order labels or official hidden test, no live navigation/traffic feed, no continuous SQL feature-serving layer, no causal claim from feature importance, and no authenticated private-data workflow. Free-tier Render services can cold-start.
