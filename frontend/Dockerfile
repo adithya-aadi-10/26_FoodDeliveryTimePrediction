@@ -4,7 +4,8 @@ WORKDIR /ui
 COPY frontend/package.json ./package.json
 RUN npm install --no-audit --no-fund
 COPY frontend/ ./
-ENV VITE_API_URL=https://food-delivery-time-api-26.onrender.com
+ARG VITE_API_URL=https://food-delivery-time-api-26.onrender.com
+ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 
 # Serve static assets with a small, production-ready web server.
