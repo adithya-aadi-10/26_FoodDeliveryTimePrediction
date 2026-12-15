@@ -47,7 +47,7 @@ def main():
     assert train.order_timestamp.max() <= val.order_timestamp.min()
     assert val.order_timestamp.max() <= test.order_timestamp.min()
     history,cutoff=fit_history(train)
-    train=attach_history(train.loc[pd.to_datetime(train.order_timestamp)>=cutoff],history)
+    train=attach_history(train,history)
     val,test,festival=[attach_history(d,history) for d in [val,test,festival]]
     candidates={"median":DummyRegressor(strategy="median"),"random_forest":RandomForestRegressor(n_estimators=60,max_depth=14,min_samples_leaf=5,n_jobs=4,random_state=42),"xgboost":XGBRegressor(n_estimators=250,max_depth=6,learning_rate=.08,tree_method="hist",n_jobs=4,random_state=42)}
     candidates.update({"random_forest_deep":RandomForestRegressor(n_estimators=80,max_depth=20,min_samples_leaf=3,n_jobs=4,random_state=42),"xgboost_tuned":XGBRegressor(n_estimators=400,max_depth=8,learning_rate=.05,subsample=.9,colsample_bytree=.9,tree_method="hist",n_jobs=4,random_state=42)})
@@ -60,7 +60,11 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     history.to_csv(a.output/"history.csv",index=False)
     joblib.dump(best,a.output/"model.joblib")
-    results={"data_source":"synthetic","validation_mae":scores,"selected_model":best_name}
+    results={"data_source":"synthetic","validation_mae":scores,"selected_model":best_name,
+             "training_rows":int(len(train)),"validation_rows":int(len(val)),
+             "test_rows":int(len(test)),"festival_rows":int(len(festival)),
+             "history_events":int(len(history)),"history_window":20,
+             "history_protocol":"SQL rolling 20 completed training orders, strict prediction-time as-of lookup; no validation/test labels used"}
     for name,df in [("test",test),("festival",festival)]:
         pred=best.predict(features(df)).clip(min=0)
         results[name+"_mae"]=float(mean_absolute_error(df[TARGET],pred))
