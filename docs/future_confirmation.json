@@ -1,0 +1,18 @@
+{
+  "source": "Synthetic food deliveries generated with the same generator family as training",
+  "purpose": "Pre-registered future-period confirmation, not selection or tuning",
+  "generator_commit": "308db7933130b4dd92b7b7e7b5651dfe124c44e2",
+  "github_actions_run": "https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49500506489",
+  "seed": 271828,
+  "n_orders": 40000,
+  "start": "2027-01-01 00:03:34",
+  "end": "2027-06-29 23:52:11",
+  "selected_model": "xgboost_tuned",
+  "model_mae_minutes": 2.4226626659326556,
+  "naive_baseline_mae_minutes": 9.1987525,
+  "relative_mae_reduction_pct": 73.66313893179911,
+  "features_sha256": "78be41aebd54d37cb5e08d16c77155ebcce12738825d7ebe7e8ff59924b05459",
+  "predictions_sha256": "e8d0ab2023f7e89e2f64d912f7edf818f977144b528b6a69af8954f5a8783cea",
+  "evaluation_protocol": "Frozen fitted model predicts unlabelled future CSV before labels are read; no hyperparameter adjustment",
+  "caveat": "Does not prove independent real-world generalization because same synthetic generating family is reused"
+}
