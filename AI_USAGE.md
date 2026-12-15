@@ -23,7 +23,7 @@ These are facts from code reviews and CI output. They are not attributed to team
 ## Individual human ownership — verify with each member
 
 - **Katamoni Adithya:** repository owner/director of AI-assisted implementation and deployment requests, based on the conversation. Own commits and explanations of the code he reviewed must be verified by him.
-- **Varshenee Thiruvenkatam:** actual reviewed components and commits to be supplied by this member.
+- **Varshenee Thiruvenkatam:** GitHub account [Varshenee](https://github.com/Varshenee) authored [commit fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) covering branch integration of ETA calibration, replay, and evaluation changes. This verifies commit attribution, **not** independent human review or understanding; member should confirm exactly what they built.
 - **Sai Kishen K M:** actual reviewed components and commits to be supplied by this member.
 
 ValueHealth requires individual contributions through separate GitHub accounts. Do **not** claim equal work or invent independent contributions. Every team member must be able to explain and modify code they claim.
