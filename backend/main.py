@@ -6,11 +6,19 @@ from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from ml.train import features
 from ml.history import attach_history
 
 app=FastAPI(title="Food Delivery Intelligence",version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://food-delivery-time-ui-26.onrender.com", "http://localhost:5173"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
 MODEL=Path(os.getenv("MODEL_PATH","models/model.joblib"))
 
 class Order(BaseModel):
