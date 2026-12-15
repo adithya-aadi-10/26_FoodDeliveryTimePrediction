@@ -60,3 +60,16 @@ The CI measurements above are from main before this merge. The merged workflow r
 After excluding unfinished orders, 349,951 orders fit the models, 49,951 selected candidates and 24,947 calibrated the ranges. Tuned XGBoost reached 2.4374 minutes MAE on all 75,000 test orders versus 9.1971 for the training median. Festival MAE was 2.4806. See [metrics](metrics.json).
 
 Each traffic category is split by distance above or below 7 km (7 included in the shorter group). Groups with at least 100 calibration observations use their own 80% absolute residual quantile and report the observed fraction arriving over five minutes later than predicted. Smaller groups use the global radius. This is a historical group statistic. Coverage reached 79.90% on ordinary test orders and 46.74% under simulated combined disruption.
+
+## Pre-registered future 2027 confirmation protocol
+
+The 75,000-order 2026 test was previously examined during development. A **separate confirmation protocol**, committed before its first evaluation (`data/sealed_confirmation.py`, seed **271828**, 40,000 later 2027 events), guards against treating prior test iterations as untouched. It regenerates separate unlabelled input and label CSV files with SHA-256 checksums. `ml/confirm_future.py` scores the frozen model first, persists `predictions/future_confirmation.csv`, then reads labels solely to calculate model MAE and the **same-set** frozen median baseline MAE. No retraining, hyperparameter adjustment or calibration is run after labels are read.
+
+Run:
+```bash
+python run_all.py
+python -m data.sealed_confirmation
+python -m ml.confirm_future
+```
+
+The full GitHub Actions job archives `reports/future_confirmation.json`, the sealed hash manifest and scored CSV. This future slice is another sample of the same synthetic generator; it addresses test-set reuse but **does not** establish accuracy on independent real-world food delivery data.
