@@ -1,9 +1,35 @@
+# Reproducible two-service deployment: existing services have these names on Render.
+# This blueprint defines application services only; the PostgreSQL data-layer
+# benchmark runs locally or in GitHub Actions, not against a hosted DB.
 services:
   - type: web
-    name: food-delivery-time-api
+    name: food-delivery-time-api-26
     runtime: docker
     plan: free
+    region: singapore
+    repo: https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
+    autoDeployTrigger: checksPass
     envVars:
-      - key: MODEL_VERSION
-        value: synthetic-demo-history-v2
+      - key: MODEL_PATH
+        value: models/model.joblib
+      - key: REPORTS_PATH
+        value: reports
+      - key: FRONTEND_ORIGINS
+        value: https://food-delivery-time-ui-26.onrender.com
+      - key: MAX_BATCH_SIZE
+        value: "500"
+  - type: web
+    name: food-delivery-time-ui-26
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction
+    branch: main
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass

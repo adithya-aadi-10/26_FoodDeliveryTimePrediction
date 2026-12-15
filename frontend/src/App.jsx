@@ -306,7 +306,7 @@ export default function App() {
       <nav className="nav-list" aria-label="Main navigation">
         {NAV.map(item => {
           const Icon = item.icon;
-          return <button key={item.id} type="button" onClick={() => go(item.id)} className={"nav-item " + (view === item.id ? "active" : "")}>
+          return <button key={item.id} type="button" aria-label={item.label} title={item.label} onClick={() => go(item.id)} className={"nav-item " + (view === item.id ? "active" : "")}>
             <Icon size={19} strokeWidth={1.8} /><span>{item.label}</span>{view === item.id && <span className="nav-selected"/>}
           </button>;
         })}
