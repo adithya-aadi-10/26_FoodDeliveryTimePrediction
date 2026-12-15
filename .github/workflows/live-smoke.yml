@@ -22,6 +22,7 @@ jobs:
           checks=[
               ("api_health",api+"/health",None),
               ("api_predict",api+"/predict",payload),
+              ("api_insights",api+"/insights",None),
               ("ui_health",ui+"/health",None),
               ("ui_home",ui+"/",None),
           ]
@@ -32,6 +33,7 @@ jobs:
                       assert status==200,(status,body[:250])
                       if name=="api_health": assert json.loads(body)["status"]=="ok"
                       if name=="api_predict": assert float(json.loads(body)["predicted_delivery_time_min"])>0
+                      if name=="api_insights": assert "feature_importance" in json.loads(body)
                       if name=="ui_home": assert "RouteIQ" in body and '<div id="root"></div>' in body
                       if name=="ui_health": assert "ok" in body
                       print(name,status,body[:120],flush=True)
@@ -68,8 +70,26 @@ jobs:
               with page.expect_download() as info:
                   page.get_by_role("button",name="Export CSV").click()
               assert info.value.suggested_filename.endswith(".csv")
+              page.get_by_role("button",name="Batch Scoring").click()
+              expect(page.get_by_text("Batch Prediction.")).to_be_visible(timeout=30000)
+              csv="order_id,order_timestamp,distance_km,preparation_time_min,weather,traffic_level,rider_rating,active_orders,vehicle_type,city_zone,rider_id\\nT01,2026-12-15T12:00:00,5,12,Clear,Medium,4.5,2,Motorcycle,Urban,42\\nT02,2026-12-15T12:05:00,3,11,Rainy,High,4.7,3,Scooter,Urban,\\n"
+              page.locator("#batch-file").set_input_files({"name":"unseen.csv","mimeType":"text/csv","buffer":csv.encode()})
+              expect(page.get_by_text("2 orders validated")).to_be_visible(timeout=30000)
+              page.get_by_role("button",name="Predict all orders").click()
+              expect(page.get_by_text("Batch scoring results")).to_be_visible(timeout=90000)
+              with page.expect_download() as second_download:
+                  page.get_by_role("button",name="Export prediction CSV").click()
+              assert second_download.value.suggested_filename=="Team26_TrackB_Predictions.csv"
+              page.screenshot(path="routeiq-batch-results.png",full_page=True)
               page.get_by_role("button",name="Model Insights").click()
               expect(page.get_by_role("heading",name="Model Insights.")).to_be_visible(timeout=30000)
+              expect(page.get_by_text("Measured delivery-time drivers")).to_be_visible(timeout=60000)
+              page.get_by_role("button",name="System Health").click()
+              expect(page.get_by_role("heading",name="System Health.")).to_be_visible(timeout=30000)
+              page.set_viewport_size({"width":390,"height":844})
+              page.get_by_role("button",name="Prediction Studio").click()
+              expect(page.get_by_role("button",name="Predict delivery time")).to_be_visible(timeout=30000)
+              page.screenshot(path="routeiq-mobile.png",full_page=True)
               assert not errors,"JavaScript errors: "+str(errors)
               print("PASS: React renders, predicts, compares scenarios, downloads CSV, and navigates Insights")
               browser.close()
@@ -81,4 +101,6 @@ jobs:
           path: |
             routeiq-dashboard.png
             routeiq-scenario-results.png
+            routeiq-batch-results.png
+            routeiq-mobile.png
           if-no-files-found: ignore
