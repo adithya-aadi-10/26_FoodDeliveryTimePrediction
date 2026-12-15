@@ -17,3 +17,11 @@ Run `python -m ml.transfer` from the project root. The script retrieves the Apac
 The experiment predicts minutes from acceptance to delivery using month, time of day and destination area type. It excludes missing and nonpositive durations. The last 20% of Jilin by acceptance time is held out. Before that cutoff, pretrain 80 XGBoost trees on 145,799 completed Yantai orders and continue with 80 trees on the latest 2,000 completed Jilin orders. The comparison models use the same target training rows. City-specific schedules and limited shared inputs may explain the negative transfer. The experiment cannot establish food ETA accuracy.
 
 On 6,276 Jilin orders, MAE in minutes was 146.44 for source only, 133.76 after transfer, 106.49 for target only and 105.28 for the local median. The local median performed best. [Machine-readable results](docs/transfer.json)
+
+## Pre-registered future confirmation (additional audit, not a tuning set)
+
+`data/sealed_confirmation.py` fixes **seed 271828** and **40,000 synthetic 2027 orders**, shifting the order timestamps by 365 days so all events occur *after* the prior festival shift. It writes separate `orders_unlabelled.csv`, `sealed_labels.csv` and a SHA-256 manifest into ignored generated storage. The generator and seed were committed in `308db793` **before the first independent confirmation run**.
+
+`ml/confirm_future.py` verifies the hashes, uses the already-trained model to write predictions **before** it opens labels, and then computes MAE against a frozen median training baseline. GitHub Actions retains the result, manifest and prediction file as artifacts. Do not change model settings based on confirmation labels; doing so would invalidate the confirmation as an untouched test.
+
+**Important caveat:** although a new seed and later timestamps provide independence from the original split, this experiment uses the **same synthetic generator family**, so it does not prove cross-generator or real-world accuracy. The original 75,000-order test has already been reported multiple times; this separate future period is more appropriate for a fresh confirmation claim.
