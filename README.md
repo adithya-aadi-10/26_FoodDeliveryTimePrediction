@@ -220,17 +220,25 @@ The organisers **do not** provide a hidden test CSV. These are self-supplied tes
 - **AI audit:** [three actual agent mistakes, fixes and supporting commits](AI_USAGE.md), not fabricated independent human debugging.
 - **Realistic constraints:** [limitations](docs/limitations.md) explain simulated labels, sensitivity to missing inputs, future-feature freshness and noncausal explanations.
 
-## Submission requirements and team responsibilities
+## Team 26 contributions
 
-**ValueHealth Track B: team of 3; GitHub repository is the only accepted submission. Judges inspect the last commit on `main` **before 18:00 on the hackathon day**.** A deployed URL is optional and does not replace the repo. Individual member commits are required and may affect interview shortlisting.
+The following contribution descriptions and ordering are **confirmed by the team representative**.
 
-| Teammate | Verified ownership |
-|:--|:--|
-| Katamoni Adithya | Repository project direction and AI-assisted implementation/deployment coordination; personally reviewed code/commits must be confirmed. |
-| Varshenee Thiruvenkatam | GitHub account **[Varshenee](https://github.com/Varshenee)** authored [feature integration commit fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0); personal code explanation still needs team verification. |
-| Sai Kishen K M | **Awaiting member-confirmed code ownership / account-specific commit evidence.** |
+| Team Member | Role | Contributions |
+|:--|:--|:--|
+| **Varshenee Thiruvenkatam** | **Advanced ML Research & Explainability** | XGBoost improvements, SHAP explainability, adaptive prediction intervals, temporal leakage fixes, festival stress testing, live order simulation, and transfer-learning research. |
+| **Katamoni Adithya** | **ML Research, Full-Stack Development & Deployment** | Synthetic dataset generation, ML pipeline development, feature engineering, Random Forest and XGBoost training and evaluation, React frontend, FastAPI backend, GitHub Actions, Render deployment, and documentation. |
+| **Sai Kishen K M** | **Database Validation & Testing** | PostgreSQL schema verification, SQL query validation, data-integrity checks, and prediction testing. |
 
-No assistant can honestly create independent human commits, verify teammates' understanding, or submit a team form without the team's input. Complete [team review and final freeze checklist](docs/TEAM_REVIEW_CHECKLIST.md) and [submission checklist](docs/submission.md) before the deadline.
+The project used AI-assisted development, disclosed in [AI_USAGE.md](AI_USAGE.md). For [member-specific GitHub attribution](docs/TEAM_REVIEW_CHECKLIST.md), Varshenee's [fd480f0 commit](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) is verified, Adithya's account has repository commits, and Sai Kishen's independent account/commit mapping is still to be verified. That administrative check does **not** change the team-confirmed contribution descriptions.
+
+[Detailed team contributions](docs/TEAM_CONTRIBUTIONS.md) · [Final review checklist](docs/TEAM_REVIEW_CHECKLIST.md)
+
+## Submission requirements
+
+ValueHealth Track B uses a single GitHub repository. The final judged `main` commit should be pushed before the announced hackathon-day cutoff. A deployed URL is supplementary and does not replace the repository. The team must still confirm organiser email/submission completion and any individual-commit requirements.
+
+[Submission checklist](docs/submission.md)
 
 ## Documentation index
 
