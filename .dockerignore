@@ -1,0 +1,6 @@
+.git
+data/generated
+models/*.joblib
+reports
+.env
+__pycache__
