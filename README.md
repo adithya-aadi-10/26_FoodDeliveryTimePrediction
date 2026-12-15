@@ -1,49 +1,25 @@
-# Food Delivery Time Prediction and Delay Analysis
+# Team 26 — Food Delivery Time Prediction
 
-**Value Health AI/ML Hackathon 2027 | Team 26 | Track B**
+Value Health hackathon Track B. Synthetic-data demonstration of delivery ETA regression, database engineering and delay analysis.
 
-> Status: Initial project scaffold. No trained model, tests or deployed application have been completed yet.
+## Quick start
+Python 3.11, from repository root:
+```bash
+pip install -r requirements-runtime.txt
+python run_all.py --rows 2000
+```
+For the full configured dataset run `python run_all.py` (500,000 historical and 50,000 festival orders).
+Start the API with `python -m uvicorn backend.main:app --port 8000` and the UI in another terminal with `python -m streamlit run frontend/app.py`.
 
-## Objective
-Predict food delivery time in minutes using distance, restaurant preparation time, order time/day, traffic, weather, rider rating, active orders, vehicle type and city zone. Explain factors behind late deliveries and evaluate the robustness of predictions during festival-season shifts.
+## Architecture
+Synthetic generator -> chronological train/validation/test -> preprocessing -> median baseline, Random Forest and XGBoost configurations -> validation MAE selection -> test/festival evaluation -> model artifact -> FastAPI -> Streamlit.
+PostgreSQL scripts support data loading, historical completed-order features, indexing and optional monthly partitioning. See RUN.md.
 
-## Planned stack
-Python 3.11, pandas, scikit-learn, PostgreSQL, SQLAlchemy, FastAPI, Streamlit and pytest. Only add further libraries as needed.
+## Outputs
+models/model.joblib, models/metrics.json, predictions/synthetic_test.csv, reports/feature_importance.csv, reports/segment_errors.csv, reports/robustness.json, reports/operations.md.
 
-## Team
-- Varshenee Thiruvenkatam
-- Katamoni Adithya
-- Sai Kishen K M
+## Limitations and status
+Source code is committed; successful end-to-end execution and benchmark results have not yet been verified. SQL historical features are not yet integrated with model training or inference. Synthetic data is not real-world evidence or an official hidden test. Preparation time must be an estimate available at prediction time in a real deployment. No live deployment is claimed.
 
-Each teammate should commit meaningful work using their own GitHub identity. Module assignments are provisional until agreed.
-
-## Roadmap
-- [ ] Confirm final hackathon schedule and starter-template/submission instructions
-- [ ] Agree on responsibilities and common dataset/API contract
-- [ ] Generate or load documented order data
-- [ ] Seal a chronological test set before training (at least 15% if generating our own data)
-- [ ] Compare naive baseline and at least two models using MAE in minutes
-- [ ] Implement past-only SQL window features (no current/future outcome leakage)
-- [ ] Build database schema, constraints, indexes and before/after query plan evidence
-- [ ] Analyse errors by traffic/weather/zone and festival season
-- [ ] Implement prediction, health and version API endpoints
-- [ ] Build a simple UI and automated tests
-- [ ] Produce the final prediction file in the official required format
-- [ ] Finalize README, docs, AI_USAGE.md and reproducible runbook
-
-## Structure
-- `data/`: dataset loader or generator
-- `ml/`: feature preparation, training and evaluation
-- `database/`: schema, seed/load scripts, SQL features, indexes, query plans
-- `backend/`: FastAPI service
-- `frontend/`: Streamlit UI
-- `models/`: generated model artifacts (not committed by default)
-- `tests/`: automated tests
-- `docs/`: architecture, database, API, evaluation, runbook and limitations
-- `predictions/`: required official-format test predictions
-
-## Run instructions
-**Not runnable yet.** This commit provides an agreed starting structure only; installation and run commands will be added and verified during implementation.
-
-## Submission
-The official track instructions and latest organizer communication take priority. Submit one consolidated repository and the required predictions file, with all team members' commits. Do not commit keys, credentials, personal data or unlicensed datasets.
+## Team and AI assistance
+Team 26: Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M. Individual contributions must be recorded from actual work, not inferred from this scaffold. ChatGPT assisted in generating the implementation. See AI_USAGE.md. Review, test and document actual corrections before submission.
