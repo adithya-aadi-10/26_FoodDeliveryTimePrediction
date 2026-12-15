@@ -34,3 +34,7 @@ Individual EXPLAIN plans and BUFFERS are captured by the full evaluation workflo
 The demo serves a **frozen local history snapshot** bundled with the trained model: simple and consistent, but not fresh after deployment. A production alternative is a PostgreSQL materialized view updated every few minutes or a key-value rider/zone cache with TTL, updated on completion and assignment events. A TTL improves latency but can temporarily return stale data and requires invalidation/consistency checks. No such live cache is claimed here.
 
 See [architecture](architecture.md) and [runbook](runbook.md).
+
+## Kickoff data-layer change: new query access pattern
+
+`database/new_requirement.sql` introduces the hourly **festival high-traffic order summary by zone** (counts, mean preparation and completed duration). This is a legitimate query-pattern change to the existing schema, not a speculative field. The same indexed zone/time predicate is used, followed by traffic filtering and hourly aggregation. The full CI job captures `EXPLAIN (ANALYZE, BUFFERS)` in `reports/new_requirement_plan.txt` to assess whether the existing index is appropriate; if the planner chooses sequential scan, document the selectivity instead of inventing a performance claim.
