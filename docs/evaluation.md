@@ -1,11 +1,31 @@
-# Evaluation (Not Yet Performed)
+# Evaluation & error analysis
 
-Capture:
-- chronological split dates, sizes and leakage checks;
-- naive baseline and at least two trained model validation MAEs (minutes);
-- metrics on held-out data if labels are available;
-- error analysis by zone, weather, traffic and festival-season shifts;
-- feature importance with honest interpretation;
-- SQL EXPLAIN ANALYZE evidence before/after indexes.
+**All results in this repository use synthetic data.** The event-history tables and festival scenario come from `data/generate.py` unless official files are supplied. The actual organiser hidden-test labels have never been accessible to this project.
 
-No accuracy or latency numbers are currently claimed.
+## Evaluation protocol
+1. Chronologically split the 500K historical synthetic orders into 70% training, 15% validation and 15% held-out test. Generate the festival-shift examples as a subsequent period.
+2. Make rider outcome history visible only after order completion. SQL window is `ROWS BETWEEN 19 PRECEDING AND CURRENT ROW` on completed train events; a strict backward timestamp join excludes the current or future order.
+3. Compare median baseline, two Random Forest configurations and two XGBoost configurations. Select **only by validation MAE**, with all preprocessing fitted to the train set.
+4. Score held-out normal and festival data only after model selection. Report segment errors and permutation importance on validation data.
+5. Write `models/metrics.json`, `reports/feature_importance.csv`, `reports/segment_errors.csv`, `reports/robustness.json`, `reports/operations.md`.
+
+## Historical verified benchmark (before the revised rolling-history implementation)
+
+[GitHub Actions run 49477781389](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389) selected XGBoost with 2.4444 min normal test MAE and 2.4855 min festival MAE on 550K generated orders (including 50K festival). This is a **previous model variant**, not the newer completed-order SQL rolling-window implementation.
+
+## Current results
+
+The latest model must be evaluated with the updated `ml/history.py`. Its metrics are produced by the [full evaluation workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/full.yml). Do not copy historical benchmark numbers into a report about this version until its run passes.
+
+### Data-layer query evidence
+The previously verified 550K-order benchmark measured 31.350 ms → 0.275 ms for rider/time lookup and 32.749 ms → 0.443 ms for zone/time lookup. New CI runs additionally capture explicit SQL previous-20 rider features and monthly partition pruning, with raw EXPLAIN plans retained as artifacts. Timings are environment-dependent and not causally attributable without a controlled cache/warmup comparison.
+
+## How to interpret errors
+
+- `MAE` is measured in minutes; lower is better.
+- Compare signed errors to detect systematic early/late ETA bias (the current report provides absolute error, not signed-bias conclusions).
+- Stratify by traffic, weather, city zone, vehicle type and active order load; check sample sizes before interpreting noisy groups.
+- Festival MAE shift indicates sensitivity to the synthetic demand/traffic distribution, not real holiday performance.
+- Permutation importance ranks predictive sensitivity; it does not prove a change in traffic or rider assignments would causally improve ETA.
+
+For actionable, measured recommendations see `reports/operations.md` (generated), [operations brief](operations-recommendations.md), and [limitations](limitations.md).
