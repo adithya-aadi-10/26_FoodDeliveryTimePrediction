@@ -17,7 +17,8 @@ def attach_history(df,history):
     x=df.copy()
     for col in COLS:
         if col in x: x=x.drop(columns=col)
-    if "rider_id" in x:
+    if "rider_id" in x and x["rider_id"].notna().any():
+        x["rider_id"]=pd.to_numeric(x["rider_id"],errors="coerce")
         x=x.merge(history,on="rider_id",how="left",validate="many_to_one")
     else:
         for col in COLS: x[col]=float("nan")
