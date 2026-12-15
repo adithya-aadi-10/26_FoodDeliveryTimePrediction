@@ -1,12 +1,21 @@
-# Local setup
-Python 3.11, from repository root.
-```sh
+# How to run RouteIQ
+
+The maintained fresh-clone, database, API, dashboard, testing, deployment and hidden-test scoring instructions are in [docs/runbook.md](docs/runbook.md).
+
+Quick start:
+
+```bash
 pip install -r requirements-runtime.txt
-python data/generate.py
-python -m ml.train
-python -m ml.explain
-python -m pytest -q
+python run_all.py --rows 2000
 python -m uvicorn backend.main:app --port 8000
 ```
-In another terminal: `python -m streamlit run frontend/app.py`.
-For PostgreSQL: run `docker compose up -d db`, set DATABASE_URL to your local PostgreSQL connection string, then run `python database/load.py`. Execute benchmark.sql before and after indexes.sql using psql. SQL historical features are not yet connected to the ML pipeline. All datasets and evaluation are synthetic; official hidden-test predictions are not available. Do not claim real-world performance.
+
+In another terminal:
+
+```bash
+cd frontend
+npm install
+VITE_API_URL=http://localhost:8000 npm run dev
+```
+
+For full 550K-row history and festival evaluation, run `python run_all.py` without `--rows 2000`. The public demo builds a smaller model separately. No actual organiser hidden-test data was supplied.
