@@ -74,6 +74,9 @@ jobs:
               expect(page.get_by_text("Batch Prediction.")).to_be_visible(timeout=30000)
               csv="order_id,order_timestamp,distance_km,preparation_time_min,weather,traffic_level,rider_rating,active_orders,vehicle_type,city_zone,rider_id\\nT01,2026-12-15T12:00:00,5,12,Clear,Medium,4.5,2,Motorcycle,Urban,42\\nT02,2026-12-15T12:05:00,3,11,Rainy,High,4.7,3,Scooter,Urban,\\n"
               page.locator("#batch-file").set_input_files({"name":"unseen.csv","mimeType":"text/csv","buffer":csv.encode()})
+              page.wait_for_timeout(1200)
+              print("BATCH DEBUG:", page.locator("body").inner_text()[-2200:], "JS_ERRORS:", errors, flush=True)
+              page.screenshot(path="routeiq-batch-debug.png",full_page=True)
               expect(page.get_by_text("2 orders validated")).to_be_visible(timeout=30000)
               page.get_by_role("button",name="Predict all orders").click()
               expect(page.get_by_text("Batch scoring results")).to_be_visible(timeout=90000)
@@ -102,5 +105,6 @@ jobs:
             routeiq-dashboard.png
             routeiq-scenario-results.png
             routeiq-batch-results.png
+            routeiq-batch-debug.png
             routeiq-mobile.png
           if-no-files-found: ignore
