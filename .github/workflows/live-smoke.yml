@@ -5,7 +5,7 @@ on:
     paths: [".github/workflows/live-smoke.yml"]
 jobs:
   live-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check public backend, predict and Streamlit health
