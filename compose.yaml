@@ -1,3 +1,5 @@
+# Docker Compose: 'docker compose --profile app up --build -d' runs a complete
+# synthetic demo; 'docker compose up -d db' starts only the SQL benchmark store.
 services:
   db:
     image: postgres:16
@@ -10,5 +12,42 @@ services:
     volumes:
       - delivery_db:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delivery -d delivery"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:10000"
+    environment:
+      PORT: "10000"
+      MODEL_PATH: models/model.joblib
+      REPORTS_PATH: reports
+      FRONTEND_ORIGINS: http://localhost:8501,http://localhost:5173,https://food-delivery-time-ui-26.onrender.com
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:10000/health',timeout=5)"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+
+  dashboard:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:8501:10000"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   delivery_db:
