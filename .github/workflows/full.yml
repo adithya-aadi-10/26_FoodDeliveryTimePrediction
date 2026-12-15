@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - '.github/workflows/full.yml'
+      - 'ml/**'
+      - 'database/**'
+      - 'tests/**'
+      - 'backend/**'
 jobs:
   evaluate:
     runs-on: ubuntu-latest
@@ -28,14 +32,21 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements-runtime.txt
       - run: python run_all.py
-      - run: python -m ml.verify
+      - run: python -m ml.verify --predictions reports/predictions.csv
       - run: python database/load.py
+      - name: Score unlabelled-format CSV without accessing target
+        run: python -m ml.predict --input data/generated/test.csv --output predictions/synthetic_submission_format.csv
       - name: Benchmark indexes
         run: |
           mkdir -p reports
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/before_indexes.txt
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/indexes.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/benchmark.sql > reports/after_indexes.txt
+      - name: Verify SQL temporal features and monthly partition pruning
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/features.sql > reports/sql_features_sample.txt
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/partition_design.sql > reports/partition_pruning.txt
+          grep -q 'orders_202608' reports/partition_pruning.txt
       - name: Print benchmark evidence
         run: cat reports/before_indexes.txt reports/after_indexes.txt
       - uses: actions/upload-artifact@v4
@@ -47,4 +58,4 @@ jobs:
             models/history.csv
             models/model.joblib
             reports/
-            reports/predictions.csv
+            predictions/synthetic_submission_format.csv

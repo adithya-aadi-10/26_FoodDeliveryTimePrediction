@@ -19,3 +19,5 @@ models/history.csv
 models/metrics.json
 reports/
 catboost_info/
+frontend/node_modules/
+frontend/dist/

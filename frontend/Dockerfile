@@ -1,7 +1,16 @@
-FROM python:3.11-slim
-WORKDIR /app
-RUN pip install --no-cache-dir streamlit==1.41.1 requests==2.32.3 pandas==2.2.3 numpy==1.26.4 pyarrow==18.1.0
-COPY frontend/ /app/frontend/
-ENV PYTHONUNBUFFERED=1
+# Build the Vite/React SPA in a reproducible Node image.
+FROM node:20-alpine AS frontend-builder
+WORKDIR /ui
+COPY frontend/package.json ./package.json
+RUN npm install --no-audit --no-fund
+COPY frontend/ ./
+ENV VITE_API_URL=https://food-delivery-time-api-26.onrender.com
+RUN npm run build
+
+# Serve static assets with a small, production-ready web server.
+FROM nginx:1.27-alpine
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=frontend-builder /ui/dist/ /usr/share/nginx/html/
 EXPOSE 10000
-CMD ["sh","-c","exec streamlit run frontend/app.py --server.address 0.0.0.0 --server.port ${PORT:-10000} --server.headless true --browser.gatherUsageStats false"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -q -O /dev/null http://127.0.0.1:10000/health || exit 1
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,4 +1,4 @@
-name: Deployed service smoke test
+name: Deployed React dashboard end-to-end test
 on:
   workflow_dispatch:
   push:
@@ -8,57 +8,99 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Check public backend, predict and Streamlit health
+      - name: Verify live API and new frontend
         run: |
           python - <<'PY'
-          import json,time,urllib.request,urllib.error
+          import json,time,urllib.request
           api="https://food-delivery-time-api-26.onrender.com"
           ui="https://food-delivery-time-ui-26.onrender.com"
           payload={"order_timestamp":"2026-12-15T12:00:00","distance_km":5,"preparation_time_min":12,"rider_rating":4.5,"active_orders":2,"weather":"Clear","traffic_level":"Medium","vehicle_type":"Motorcycle","city_zone":"Urban","rider_id":42}
           def request(url,data=None):
               headers={"Content-Type":"application/json"} if data else {}
               with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(data).encode() if data else None,headers=headers),timeout=25) as resp:
-                  text=resp.read(20000).decode()
-                  return resp.status,text
-          for name,url,data in [("api_health",api+"/health",None),("api_predict",api+"/predict",payload),("ui_health",ui+"/_stcore/health",None)]:
+                  return resp.status,resp.read(20000).decode(),resp.headers
+          checks=[
+              ("api_health",api+"/health",None),
+              ("api_predict",api+"/predict",payload),
+              ("api_insights",api+"/insights",None),
+              ("ui_health",ui+"/health",None),
+              ("ui_home",ui+"/",None),
+          ]
+          for name,url,data in checks:
               for attempt in range(45):
                   try:
-                      status,body=request(url,data)
-                      assert status==200,(status,body[:300])
-                      if name=="api_predict":
-                          assert float(json.loads(body)["predicted_delivery_time_min"])>0
+                      status,body,headers=request(url,data)
+                      assert status==200,(status,body[:250])
                       if name=="api_health": assert json.loads(body)["status"]=="ok"
-                      print(name,status,body[:200])
+                      if name=="api_predict": assert float(json.loads(body)["predicted_delivery_time_min"])>0
+                      if name=="api_insights": assert "feature_importance" in json.loads(body)
+                      if name=="ui_home": assert "RouteIQ" in body and '<div id="root"></div>' in body
+                      if name=="ui_health": assert "ok" in body
+                      print(name,status,body[:120],flush=True)
                       break
-                  except (Exception) as error:
-                      print(name,"attempt",attempt+1,str(error)[:200],flush=True)
+                  except Exception as exc:
+                      print("Retrying "+name+": "+str(exc)[:180],flush=True)
                       if attempt==44: raise
-                      time.sleep(15)
+                      time.sleep(10)
           PY
-
-      - name: Install browser test dependencies
+      - name: Install Chromium browser testing tools
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-      - name: Browser end-to-end user prediction
+      - name: Exercise React prediction and scenario explorer
         run: |
           python - <<'PY'
           from playwright.sync_api import sync_playwright, expect
           with sync_playwright() as p:
               browser=p.chromium.launch(headless=True)
-              page=browser.new_page(viewport={"width":1400,"height":900})
+              page=browser.new_page(viewport={"width":1500,"height":1000},accept_downloads=True)
+              errors=[]
+              page.on("pageerror",lambda e:errors.append(str(e)))
               page.goto("https://food-delivery-time-ui-26.onrender.com",wait_until="domcontentloaded",timeout=180000)
-              button=page.get_by_role("button",name="Predict delivery time")
-              expect(button).to_be_visible(timeout=120000)
-              button.click()
+              expect(page.get_by_role("button",name="Predict delivery time")).to_be_visible(timeout=120000)
+              page.screenshot(path="routeiq-dashboard.png",full_page=True)
+              page.get_by_role("button",name="Predict delivery time").click()
               expect(page.get_by_text("Estimated delivery time")).to_be_visible(timeout=90000)
-              page.screenshot(path="browser-e2e-success.png",full_page=True)
-              print("Browser E2E: prediction rendered successfully")
+              page.get_by_role("button",name="Explore scenarios").click()
+              expect(page.get_by_role("button",name="Run scenario analysis")).to_be_visible(timeout=30000)
+              page.get_by_role("button",name="Run scenario analysis").click()
+              expect(page.get_by_text("Predicted ETAs")).to_be_visible(timeout=90000)
+              expect(page.get_by_text("Light traffic").first).to_be_visible(timeout=90000)
+              page.screenshot(path="routeiq-scenario-results.png",full_page=True)
+              with page.expect_download() as info:
+                  page.get_by_role("button",name="Export CSV").click()
+              assert info.value.suggested_filename.endswith(".csv")
+              page.get_by_role("button",name="Batch Scoring").click()
+              expect(page.get_by_text("Batch Prediction.")).to_be_visible(timeout=30000)
+              csv="order_id,order_timestamp,distance_km,preparation_time_min,weather,traffic_level,rider_rating,active_orders,vehicle_type,city_zone,rider_id\\nT01,2026-12-15T12:00:00,5,12,Clear,Medium,4.5,2,Motorcycle,Urban,42\\nT02,2026-12-15T12:05:00,3,11,Rainy,High,4.7,3,Scooter,Urban,\\n"
+              page.locator("#batch-file").set_input_files({"name":"unseen.csv","mimeType":"text/csv","buffer":csv.encode()})
+              expect(page.get_by_text("2 orders validated")).to_be_visible(timeout=30000)
+              page.get_by_role("button",name="Predict all orders").click()
+              expect(page.get_by_text("Batch scoring results")).to_be_visible(timeout=90000)
+              with page.expect_download() as second_download:
+                  page.get_by_role("button",name="Export prediction CSV").click()
+              assert second_download.value.suggested_filename=="Team26_TrackB_Predictions.csv"
+              page.screenshot(path="routeiq-batch-results.png",full_page=True)
+              page.get_by_role("button",name="Model Insights").click()
+              expect(page.get_by_role("heading",name="Model Insights.")).to_be_visible(timeout=30000)
+              expect(page.get_by_text("Measured delivery-time drivers")).to_be_visible(timeout=60000)
+              page.get_by_role("button",name="System Health").click()
+              expect(page.get_by_role("heading",name="System Health.")).to_be_visible(timeout=30000)
+              page.set_viewport_size({"width":390,"height":844})
+              page.get_by_role("button",name="Prediction Studio").click()
+              expect(page.get_by_role("button",name="Predict delivery time")).to_be_visible(timeout=30000)
+              page.screenshot(path="routeiq-mobile.png",full_page=True)
+              assert not errors,"JavaScript errors: "+str(errors)
+              print("PASS: React renders, predicts, compares scenarios, downloads CSV, and navigates Insights")
               browser.close()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-e2e-screenshot
-          path: browser-e2e-success.png
+          name: routeiq-react-screenshots
+          path: |
+            routeiq-dashboard.png
+            routeiq-scenario-results.png
+            routeiq-batch-results.png
+            routeiq-mobile.png
           if-no-files-found: ignore

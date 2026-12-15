@@ -9,8 +9,7 @@ from ml.train import TARGET
 
 def score(data, path):
     train = pd.read_csv(data / "train.csv")
-    cutoff = train.order_timestamp.iloc[len(train) // 2]
-    baseline = train.loc[train.order_timestamp >= cutoff, TARGET].median()
+    baseline = train[TARGET].median()
     test = pd.read_csv(data / "test.csv").set_index("order_id", verify_integrity=True)
     predicted = pd.read_csv(path).set_index("order_id", verify_integrity=True)
     if list(predicted) != [

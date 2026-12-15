@@ -1,26 +1,60 @@
-# Evaluation and operations recommendations
+# Evaluation & error analysis
 
-The [full metrics](metrics.json) cover the original synthetic split. At 75,000 test orders XGBoost reduced MAE from 9.197 to 2.445 minutes. 89.76% of estimates were within five minutes. The 90th percentile absolute error was 5.03 minutes.
+**All results in this repository use synthetic data.** The event-history tables and festival scenario come from `data/generate.py` unless official files are supplied. The actual organiser hidden-test labels have never been accessible to this project.
 
-| Condition | MAE (min) | More than 10 min late | Window coverage |
-|---|---:|---:|---:|
-| Normal | 2.445 | 0.09% | 79.99% |
-| Festival | 2.485 | 0.12% | 79.36% |
-| Kitchen backlog | 3.778 | 5.21% | 61.68% |
-| Rider shortage | 4.397 | 10.03% | 62.08% |
-| Both | 6.032 | 18.50% | 46.84% |
+## Evaluation protocol
+1. Chronologically split the 500K historical synthetic orders into 70% training, 15% validation and 15% held-out test. Generate the festival-shift examples as a subsequent period.
+2. Make rider outcome history visible only after order completion. SQL window is `ROWS BETWEEN 19 PRECEDING AND CURRENT ROW` on completed train events; a strict backward timestamp join excludes the current or future order.
+3. Compare median baseline, two Random Forest configurations and two XGBoost configurations. Select **only by validation MAE**, with all preprocessing fitted to the train set.
+4. Score held-out normal and festival data only after model selection. Report segment errors and permutation importance on validation data.
+5. Write `models/metrics.json`, `reports/feature_importance.csv`, `reports/segment_errors.csv`, `reports/robustness.json`, `reports/operations.md`.
 
-The final three rows reuse festival predictions. Seed 2027 adds unseen gamma waits averaging four minutes for workloads of three or more and exponential waits averaging six minutes in high traffic. These assumptions measure vulnerability. The simulator cannot estimate how often such events occur.
+## Historical verified benchmark (before the revised rolling-history implementation)
 
-## Actions for operations
+[GitHub Actions run 49477781389](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389) selected XGBoost with 2.4444 min normal test MAE and 2.4855 min festival MAE on 550K generated orders (including 50K festival). This is a **previous model variant**, not the newer completed-order SQL rolling-window implementation.
 
-1. Track preparation estimates against actual ready times and flag stale kitchen estimates. Shuffling distance increased MAE by 8.29 minutes, preparation by 2.87, vehicle by 2.06 and traffic by 1.62. These are model dependencies. See [importance](feature_importance.csv).
-2. Monitor the fraction of orders over ten minutes late by traffic and workload. Festival orders with eight active deliveries had 3.41 minutes MAE across only 244 examples. Investigate dispatch capacity before changing batching policy. See [segments](segment_errors.csv).
-3. During disruptions, show a warning when recent completed-order coverage falls below target. Validate any revised range on a later period. The current split-conformal estimate uses rank ceil(0.8 × (n+1)) of 25,000 absolute calibration errors, producing a fixed radius of 3.92 minutes. Temporal shifts undermine exchangeability.
-4. Prioritize queue and assignment telemetry over more model tuning. With identical fitting rows the last-20 rider feature changed validation MAE from 2.4506 to 2.4514. Its value remains unproven.
+## Pre-merge verified rolling-history results
 
-## Development-only experiment
+**[Verified GitHub Actions run 49489794911](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49489794911)** used 350,000 training orders, 75,000 validation orders, 75,000 held-out normal test orders and 50,000 festival orders. It computed **349,951 visible completed-order history events** and used a rolling window of 20 per rider.
 
-On a separate 40,000/10,000 chronological split within training, original inputs scored 6.960 MAE under simulated demand pressure. Adding kitchen backlog, pickup distance and supply information scored 4.002. Combining predicted stages as max(kitchen, pickup) + route scored 3.699. The synthetic mechanism explicitly uses these inputs and this formula, giving the stage model a structural advantage. Validate with independently observed stage timestamps before promotion.
+| Configuration | Validation MAE (minutes) |
+| --- | ---: |
+| Median baseline | 9.1752 |
+| Random Forest | 2.5275 |
+| Deep Random Forest | 2.5275 |
+| XGBoost | 2.4407 |
+| **Tuned XGBoost (selected)** | **2.4385** |
 
-Research background includes [order fulfillment forecasting](https://www.kdd.org/kdd2020/accepted-papers/view/order-fulfillment-cycle-time-estimation-for-on-demand-food-delivery.html) and [conformal quantile regression](https://arxiv.org/abs/1905.03222). This implementation uses absolute-residual calibration with a constant width.
+**Held-out normal test MAE: 2.4393 minutes. Festival test MAE: 2.4797 minutes.** These are from generated data, not real deliveries or organiser hidden labels. All 13 automated tests passed. The CSV scoring step exported 75,000 test predictions; schema/index and partition-pruning audit queries completed.
+
+Latest index timing sample (same 550K dataset):
+
+| SQL query | Before indexes | After indexes |
+| --- | ---: | ---: |
+| Rider/time range | 32.347 ms | 0.312 ms |
+| Zone/time range | 33.605 ms | 0.440 ms |
+
+Results are one CI run, subject to caching and query-selectivity variation. [Download full evaluation artifacts](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49489794911/artifacts/16854559983) (metrics, CSVs, SQL plans and operations report).
+
+
+
+### Data-layer query evidence
+The previously verified 550K-order benchmark measured 31.350 ms → 0.275 ms for rider/time lookup and 32.749 ms → 0.443 ms for zone/time lookup. New CI runs additionally capture explicit SQL previous-20 rider features and monthly partition pruning, with raw EXPLAIN plans retained as artifacts. Timings are environment-dependent and not causally attributable without a controlled cache/warmup comparison.
+
+## How to interpret errors
+
+- `MAE` is measured in minutes; lower is better.
+- Compare signed errors to detect systematic early/late ETA bias (the current report provides absolute error, not signed-bias conclusions).
+- Stratify by traffic, weather, city zone, vehicle type and active order load; check sample sizes before interpreting noisy groups.
+- Festival MAE shift indicates sensitivity to the synthetic demand/traffic distribution, not real holiday performance.
+- Permutation importance ranks predictive sensitivity; it does not prove a change in traffic or rider assignments would causally improve ETA.
+
+For actionable, measured recommendations see `reports/operations.md` (generated), [operations brief](operations-recommendations.md), and [limitations](limitations.md).
+
+## Merge evaluation protocol
+
+The CI measurements above are from main before this merge. The merged workflow reserves the last third of validation for calibration, reports the median baseline on the same test IDs and writes stress slices to models/metrics.json. Calibrated coverage can decline under disruption. Compare CatBoost and LightGBM with --research and use ml.simulation for the separate workload experiment.
+
+### Merged branch local run
+
+The [full local metrics](metrics.json) cover 350,000 fit orders, 50,000 model-selection orders, 25,000 calibration orders, 75,000 held-out test orders and 50,000 festival orders. Tuned XGBoost scored **2.4399 minutes MAE** against **9.1971** for the median on the same held-out synthetic orders. Festival MAE was **2.4805 minutes**. The nominal 80% range covered **79.84%** of held-out test orders and **46.51%** under the combined synthetic disruption.

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from data.generate import main as generate_orders
 from ml.evaluation import calibrate, diagnostics
-from ml.history import fit_history
+from ml.history import attach_history, fit_history
 
 
 def test_chronological_split(tmp_path, monkeypatch):
@@ -29,14 +29,17 @@ def test_calibration_and_lateness():
 
 
 def test_only_last_twenty_completed_orders():
-    orders = pd.DataFrame(
-        {
-            "order_timestamp": pd.date_range("2026-01-01", periods=50, freq="h"),
-            "rider_id": 1,
-            "actual_delivery_time_min": list(range(1, 25)) + [500] * 26,
-        }
-    )
+    orders = pd.DataFrame({
+        "order_id": range(50),
+        "order_timestamp": pd.date_range("2026-01-01", periods=50, freq="h"),
+        "rider_id": 1,
+        "actual_delivery_time_min": list(range(1, 25)) + [5000] * 26,
+    })
     history, cutoff = fit_history(orders)
-    assert cutoff == orders.order_timestamp.iloc[25]
-    assert history.iloc[0].rider_history_count == 20
-    assert history.iloc[0].rider_history_mean == pytest.approx(14.5)
+    assert cutoff == pd.Timestamp(orders.order_timestamp.iloc[-1], tz="UTC")
+    assert len(history) == 24
+    result = attach_history(orders.iloc[[0, 24]], history)
+    assert result.rider_history_count.tolist() == [0, 20]
+    assert result.rider_history_mean.iloc[1] == pytest.approx(14.5)
+    at_completion = orders.iloc[[0]].assign(order_timestamp=pd.Timestamp("2026-01-01 00:01"))
+    assert attach_history(at_completion, history).rider_history_count.iloc[0] == 0

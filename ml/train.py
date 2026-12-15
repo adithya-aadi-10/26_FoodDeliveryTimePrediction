@@ -93,9 +93,7 @@ def main():
     assert train.order_timestamp.max() <= val.order_timestamp.min()
     assert val.order_timestamp.max() <= test.order_timestamp.min()
     history, cutoff = fit_history(train)
-    train = attach_history(
-        train.loc[pd.to_datetime(train.order_timestamp) >= cutoff], history
-    )
+    train = attach_history(train, history)
     val, test, festival = [attach_history(d, history) for d in [val, test, festival]]
     candidates = {
         "median": DummyRegressor(strategy="median"),
@@ -191,6 +189,13 @@ def main():
         "validation_experiments": challengers,
         "selected_model": best_name,
         "history_cutoff": str(cutoff),
+        "training_rows": len(train),
+        "validation_rows": len(val),
+        "test_rows": len(test),
+        "festival_rows": len(festival),
+        "history_events": len(history),
+        "history_window": 20,
+        "history_protocol": "Last 20 completed training orders strictly before each prediction",
         "baseline_minutes": baseline,
         "radius_80": radius,
         "slices": {},
@@ -205,8 +210,8 @@ def main():
     ]:
         results["splits"][name] = {
             "rows": len(frame),
-            "start": frame.order_timestamp.min(),
-            "end": frame.order_timestamp.max(),
+            "start": frame.order_timestamp.min() if len(frame) else None,
+            "end": frame.order_timestamp.max() if len(frame) else None,
         }
     for name, df in [("test", test), ("festival", festival)]:
         pred = best.predict(features(df)).clip(min=0)
