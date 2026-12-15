@@ -20,13 +20,21 @@ An additional real CI issue was the Playwright browser installer not supporting 
 
 These are facts from code reviews and CI output. They are not attributed to teammates as independent human discoveries without their confirmation.
 
-## Individual human ownership — verify with each member
+## Team-confirmed contribution allocation
 
-- **Katamoni Adithya:** repository owner/director of AI-assisted implementation and deployment requests, based on the conversation. Own commits and explanations of the code he reviewed must be verified by him.
-- **Varshenee Thiruvenkatam:** GitHub account [Varshenee](https://github.com/Varshenee) authored [commit fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0) covering branch integration of ETA calibration, replay, and evaluation changes. This verifies commit attribution, **not** independent human review or understanding; member should confirm exactly what they built.
-- **Sai Kishen K M:** actual reviewed components and commits to be supplied by this member.
+The team representative confirmed the following role distribution and display order:
 
-ValueHealth requires individual contributions through separate GitHub accounts. Do **not** claim equal work or invent independent contributions. Every team member must be able to explain and modify code they claim.
+| Team Member | Role | Contributions |
+|:--|:--|:--|
+| **Varshenee Thiruvenkatam** | **Advanced ML Research & Explainability** | XGBoost improvements, SHAP explainability, adaptive prediction intervals, temporal leakage fixes, festival stress testing, live order simulation, and transfer-learning research. |
+| **Katamoni Adithya** | **ML Research, Full-Stack Development & Deployment** | Synthetic dataset generation, ML pipeline development, feature engineering, Random Forest and XGBoost training and evaluation, React frontend, FastAPI backend, GitHub Actions, Render deployment, and documentation. |
+| **Sai Kishen K M** | **Database Validation & Testing** | PostgreSQL schema verification, SQL query validation, data-integrity checks, and prediction testing. |
+
+These descriptions acknowledge each member's project responsibilities and work, but should **not** be interpreted as a claim that all corresponding code was authored without AI assistance. This document separately discloses AI-generated code and recorded mistakes.
+
+**GitHub attribution evidence:** [Varshenee](https://github.com/Varshenee) is associated with [commit fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0); [adithya-aadi-10](https://github.com/adithya-aadi-10) owns the repository and has integration/deployment commits. Sai Kishen's separate GitHub username and commit URL have not been independently established in this audit. This is an **attribution-evidence task**, not uncertainty about his team-confirmed database validation contribution.
+
+Each team member should be able to explain the parts they contributed or reviewed; see [team review checklist](docs/TEAM_REVIEW_CHECKLIST.md) and [contributions document](docs/TEAM_CONTRIBUTIONS.md).
 
 ## Validation disclosure
 
