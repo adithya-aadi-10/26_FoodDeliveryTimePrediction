@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: food-delivery-time-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MODEL_VERSION
+        value: synthetic-demo-history-v2
