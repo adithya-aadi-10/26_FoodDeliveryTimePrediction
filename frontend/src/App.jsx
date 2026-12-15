@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import BatchScoring from "./BatchScoring.jsx";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
   CheckCircle2, ChevronRight, Clock3, CloudRain, Database, Download,
@@ -40,6 +41,7 @@ const DEFAULT = {
 const NAV = [
   { id: "studio", label: "Prediction Studio", icon: LayoutDashboard },
   { id: "scenarios", label: "Scenario Explorer", icon: BarChart3 },
+  { id: "batch", label: "Batch Scoring", icon: Database },
   { id: "insights", label: "Model Insights", icon: Layers },
   { id: "system", label: "System Health", icon: Activity }
 ];
@@ -182,6 +184,7 @@ export default function App() {
   const [health, setHealth] = useState("checking");
   const [latency, setLatency] = useState(null);
   const [version, setVersion] = useState(null);
+  const [diagnostics, setDiagnostics] = useState(null);
 
   const refreshHealth = useCallback(async () => {
     const start = performance.now();
@@ -206,6 +209,15 @@ export default function App() {
     const interval = setInterval(refreshHealth, 60000);
     return () => clearInterval(interval);
   }, [refreshHealth]);
+  useEffect(() => {
+    let active = true;
+    fetch(API_URL + "/insights").then(async r => {
+      if (!r.ok) throw Error("Insights unavailable");
+      const data = await r.json();
+      if (active) setDiagnostics(data);
+    }).catch(() => { if (active) setDiagnostics(null); });
+    return () => { active = false; };
+  }, []);
 
   const update = (name, value) => setForm(current => ({ ...current, [name]: value }));
   const go = (section) => {
@@ -329,9 +341,9 @@ export default function App() {
         </section>
 
         <div className="stat-grid">
-          <StatCard label="OFFLINE TEST MAE" value="2.44" suffix="min" description="500k-record evaluation model" icon={Gauge} accent="mint"/>
-          <StatCard label="FESTIVAL TEST MAE" value="2.49" suffix="min" description="Synthetic stress-test dataset" icon={TrendingUp} accent="blue"/>
-          <StatCard label="EVALUATION RECORDS" value="550" suffix="K" description="Synthetic historical + festival" icon={Database} accent="orange"/>
+          <StatCard label="OFFLINE TEST MAE" value={diagnostics?.metrics?.test_mae != null ? formatMinutes(diagnostics.metrics.test_mae) : "—"} suffix="min" description="Actual deployed demo test set" icon={Gauge} accent="mint"/>
+          <StatCard label="FESTIVAL TEST MAE" value={diagnostics?.metrics?.festival_mae != null ? formatMinutes(diagnostics.metrics.festival_mae) : "—"} suffix="min" description="Actual demo festival test" icon={TrendingUp} accent="blue"/>
+          <StatCard label="EVALUATION RECORDS" value={diagnostics?.metrics?.training_rows != null ? (diagnostics.metrics.training_rows + diagnostics.metrics.validation_rows + diagnostics.metrics.test_rows + diagnostics.metrics.festival_rows).toLocaleString() : "—"} suffix="" description="Demo historical + festival rows" icon={Database} accent="orange"/>
           <StatCard label="INFERENCE SERVICE" value={health === "online" ? "Live" : health === "checking" ? "···" : "Off"} suffix="" description={health === "online" ? "Production endpoint responsive" : "Live status being monitored"} icon={Wifi} accent="purple"/>
         </div>
 
@@ -440,21 +452,23 @@ export default function App() {
         }
       </>}
 
+      {view === "batch" && <BatchScoring />}
+
       {view === "insights" && <>
         <div className="page-intro"><Pill color="lime"><Layers size={14}/> RESEARCH & VALIDATION</Pill><h1>Model <span>Insights.</span></h1><p>Explore the methodology, evaluation and limitations of the underlying ETA forecasting pipeline.</p></div>
         <div className="stat-grid insight-stats">
-          <StatCard label="MODEL FAMILY" value="XGB" suffix="" description="Gradient-boosted regression" icon={Zap} accent="mint"/>
-          <StatCard label="HELD-OUT TEST MAE" value="2.44" suffix="min" description="Full synthetic offline evaluation" icon={Gauge} accent="blue"/>
-          <StatCard label="FESTIVAL TEST MAE" value="2.49" suffix="min" description="Synthetic distribution shift" icon={CloudRain} accent="orange"/>
-          <StatCard label="RECORDS EVALUATED" value="550" suffix="K" description="500K historical + 50K festival" icon={Database} accent="purple"/>
+          <StatCard label="MODEL FAMILY" value={diagnostics?.metrics?.selected_model?.replaceAll("_"," ") || "—"} suffix="" description="Actual demo model selected by validation" icon={Zap} accent="mint"/>
+          <StatCard label="HELD-OUT TEST MAE" value={diagnostics?.metrics?.test_mae != null ? formatMinutes(diagnostics.metrics.test_mae) : "—"} suffix="min" description="Current live model synthetic evaluation" icon={Gauge} accent="blue"/>
+          <StatCard label="FESTIVAL TEST MAE" value={diagnostics?.metrics?.festival_mae != null ? formatMinutes(diagnostics.metrics.festival_mae) : "—"} suffix="min" description="Current live model festival evaluation" icon={CloudRain} accent="orange"/>
+          <StatCard label="RECORDS EVALUATED" value={diagnostics?.metrics?.training_rows != null ? (diagnostics.metrics.training_rows + diagnostics.metrics.validation_rows + diagnostics.metrics.test_rows + diagnostics.metrics.festival_rows).toLocaleString() : "—"} suffix="" description="Live demo synthetic observations" icon={Database} accent="purple"/>
         </div>
         <div className="insights-grid">
           <div className="panel insight-panel"><SectionHeading kicker="VALIDATION" title="Evaluation accuracy" subtitle="MAE is lower when predictions are closer to actual synthetic delivery durations."/>
             <div className="metric-bars">
-              <div className="metric-bar-row"><div className="metric-bar-top"><span>Normal test set</span><strong>2.44 min MAE</strong></div><div className="metric-track"><div style={{width:"82%",background:"#bcec74"}}/></div></div>
-              <div className="metric-bar-row"><div className="metric-bar-top"><span>Festival shift set</span><strong>2.49 min MAE</strong></div><div className="metric-track"><div style={{width:"84%",background:"#6bbfd5"}}/></div></div>
+              <div className="metric-bar-row"><div className="metric-bar-top"><span>Normal test set</span><strong>{diagnostics?.metrics?.test_mae != null ? formatMinutes(diagnostics.metrics.test_mae) + " min MAE" : "Loading live metrics…"}</strong></div><div className="metric-track"><div style={{width:"82%",background:"#bcec74"}}/></div></div>
+              <div className="metric-bar-row"><div className="metric-bar-top"><span>Festival shift set</span><strong>{diagnostics?.metrics?.festival_mae != null ? formatMinutes(diagnostics.metrics.festival_mae) + " min MAE" : "Loading live metrics…"}</strong></div><div className="metric-track"><div style={{width:"84%",background:"#6bbfd5"}}/></div></div>
             </div>
-            <div className="insight-callout"><AlertTriangle size={18}/><span>Offline results belong to the 500K-record evaluation model. This live demonstration trains a separate 20K-record synthetic model at deployment time; the displayed offline MAE does not measure its accuracy.</span></div>
+            <div className="insight-callout"><AlertTriangle size={18}/><span>These MAE values are measured on the currently deployed synthetic-demo model, not on real orders. The separate full-scale 500K-record benchmark is available in the GitHub evaluation report.</span></div>
           </div>
           <div className="panel insight-panel"><SectionHeading kicker="DATA PIPELINE" title="How the model works" subtitle="A reproducible workflow designed to avoid future-data leakage."/>
             <div className="pipeline-steps">
@@ -462,6 +476,25 @@ export default function App() {
             </div>
           </div>
         </div>
+        {diagnostics?.feature_importance?.length > 0 && <div className="panel drivers-panel" style={{marginBottom:20}}>
+          <SectionHeading kicker="LIVE PERMUTATION IMPORTANCE" title="Measured delivery-time drivers" subtitle={diagnostics.feature_importance_method + ". Importance is associative, not causal."}/>
+          <div style={{width:"100%",height:350}}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={diagnostics.feature_importance.slice(0,9).map(r=>({name:r.feature,mae:Math.max(0,r.mae_increase_min)}))} layout="vertical" margin={{top:5,right:25,bottom:5,left:15}}>
+                <CartesianGrid stroke="#2b3b40" horizontal={false} strokeDasharray="3 5"/>
+                <XAxis type="number" tick={{fill:"#93a9a3",fontSize:11}} unit="m"/>
+                <YAxis type="category" dataKey="name" width={175} tick={{fill:"#cfdfd8",fontSize:11}}/>
+                <Tooltip formatter={v=>[Number(v).toFixed(3)+" minutes MAE increase","Permutation importance"]} contentStyle={{background:"#1b272d",border:"1px solid #41554c",borderRadius:10}}/>
+                <Bar dataKey="mae" fill="#bdea7d" radius={[0,6,6,0]}/>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="analysis-disclaimer"><ShieldCheck size={18}/><span>These rankings come from the deployed model's validation sample. Shuffling one feature and measuring the MAE increase does not prove that changing that feature will cause a given delay reduction.</span></div>
+        </div>}
+        {diagnostics?.operations_report && <div className="panel drivers-panel" style={{marginBottom:20}}>
+          <SectionHeading kicker="OPERATIONAL RECOMMENDATIONS" title="Insights for dispatch operations" subtitle="Generated using measured error segments and festival-shift behaviour."/>
+          <div className="ops-report">{diagnostics.operations_report.split("\n").filter(s=>s.trim()).map((line,i)=><p key={i}>{line.replace(/^#+\s*/,"")}</p>)}</div>
+        </div>}
         <div className="panel drivers-panel"><SectionHeading kicker="FEATURE ENGINEERING" title="What the model considers" subtitle="Available features used to estimate a delivery time, not ranked causal drivers."/>
           <div className="feature-grid">
             {[[Route,"Distance","Delivery kilometres"],[Clock3,"Prep time","Estimated kitchen duration"],[Activity,"Traffic","Low / medium / high"],[CloudRain,"Weather","Clear / cloudy / rainy"],[Truck,"Vehicle","Motorcycle / scooter / bicycle"],[Database,"Rider history","Frozen past-order aggregation"],[CalendarDays,"Order timing","Hour, weekday & peak indicator"],[Gauge,"Workload","Concurrent assigned orders"]].map(([Icon,title,detail])=><div className="feature-card" key={title}><div><Icon size={20}/></div><strong>{title}</strong><span>{detail}</span></div>)}
