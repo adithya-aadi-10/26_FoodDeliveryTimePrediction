@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import time
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -45,7 +46,7 @@ class Order(BaseModel):
     model_config = ConfigDict(extra="forbid")
     order_id: str | None = Field(default=None, max_length=120)
     rider_id: int | None = Field(default=None, gt=0)
-    order_timestamp: pd.Timestamp | str  # Revalidated via explicit timestamp parsing.
+    order_timestamp: datetime  # Pydantic validates ISO datetime on input.
     distance_km: float = Field(gt=0, le=100)
     preparation_time_min: float = Field(ge=0, le=180)
     rider_rating: float = Field(ge=0, le=5)
