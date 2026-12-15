@@ -27,7 +27,7 @@ def predict_csv(input_file: Path, output_file: Path, batch_size=400):
         raise ValueError("Batch size must be between 1 and 500")
     if not input_file.is_file():
         raise FileNotFoundError(f"Unseen test file not found: {input_file}")
-    dataset = pd.read_csv(input_file)
+    dataset = pd.read_csv(input_file, dtype={"order_id": "string"})
     missing = set(REQUIRED).difference(dataset.columns)
     if missing:
         raise ValueError(f"Unseen test file missing fields: {sorted(missing)}")
