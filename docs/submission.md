@@ -14,9 +14,11 @@ Submit only what exists and is verified. The source specification requires one G
 - [x] Team-generated sealed 75K test scored in `predictions/synthetic_test.csv`. Re-score with `python -m ml.verify` after full generation.
 - [x] Additional **pre-registered 40K future confirmation** using distinct seed, model frozen: [CI evidence](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49500506489), [metrics](future_confirmation.json).
 - [x] Repository commit from [Varshenee](https://github.com/Varshenee) verified ([fd480f0](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/commit/fd480f012670af1c02f6e53948679842289c29f0)); Adithya account also has commits.
-- [ ] Independent commit from Sai Kishen K M and all three members' personal code ownership/understanding still need verification.
+- [x] All three member contribution descriptions confirmed; see [team contributions](TEAM_CONTRIBUTIONS.md). Sai Kishen's confirmed role is Database Validation & Testing.
+- [ ] Independently map Sai Kishen's GitHub account and commit evidence if required by the organisers; keep this separate from his confirmed contribution.
 - [ ] **Human AI review notes** confirmed by team. AI_USAGE records actual code/CI mistakes; it does not claim independent student discovery.
-- [ ] Final link/team-form submission and actual event-day 18:00 cutoff confirmed from the organiser's live communication.
+- [ ] Send the organiser email to `hr@valuehealthai.com` with subject `26_FoodDeliveryTimePrediction`, GitHub link, Team Number 26, Team Size 3 and names in the confirmed order: Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M. Verify submission acknowledgment if provided.
+- [ ] Confirm the hackathon-day cutoff time from organiser instructions.
 - [ ] Render API and frontend versions checked on the same final main-branch commit.
 
 Optional scoring for additional unlabelled orders
