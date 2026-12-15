@@ -2,8 +2,24 @@ import numpy as np
 import pandas as pd
 import pytest
 from data.generate import main as generate_orders
-from ml.evaluation import calibrate, diagnostics
+from ml.evaluation import calibrate, diagnostics, completed_before, calibration_table, radii
 from ml.history import attach_history, fit_history
+
+
+def test_boundary_excludes_exact_and_unfinished_deliveries():
+    rows = pd.DataFrame({"order_timestamp": ["2026-01-01 12:00"] * 3,
+                         "actual_delivery_time_min": [9, 10, 11]})
+    future = pd.DataFrame({"order_timestamp": ["2026-01-01 12:10"]})
+    assert completed_before(rows, future).index.tolist() == [0]
+
+
+def test_group_calibration_and_sparse_fallback():
+    rows = pd.DataFrame({"traffic_level": ["High"] * 101,
+                         "distance_km": [9] * 100 + [2],
+                         "actual_delivery_time_min": [16] * 101})
+    groups = calibration_table(rows, np.full(101, 10))
+    assert groups["High_long"]["late_over_5"] == 1
+    assert radii(rows.iloc[[0, 100]], groups, 4).tolist() == [6, 4]
 
 
 def test_chronological_split(tmp_path, monkeypatch):

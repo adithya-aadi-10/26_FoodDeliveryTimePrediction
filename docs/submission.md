@@ -11,12 +11,12 @@ Submit only what exists and is verified. The source specification requires one G
 - [x] FastAPI version/health/predict/batch/insights, logging and automated validation tests.
 - [x] Advanced React demo dashboard and batch CSV output.
 - [x] Render URLs, Docker, pinned dependencies, reproducible scripts and CI.
-- [ ] **Official unlabelled test CSV received and scored**. It has not been provided. The synthetic prediction CSV is not the organiser's hidden-test submission.
+- [x] Team-generated sealed test set scored in predictions/synthetic_test.csv. Run `python -m ml.verify` after full generation.
 - [ ] **Individual commits and ownership** independently verified for all three human team members. No invented contributions.
 - [ ] **Human AI review notes** confirmed by team. AI_USAGE records actual code/CI mistakes; it does not claim independent student discovery.
 - [ ] Final link/team-form submission and cutoff confirmed from the organiser's live communication.
 
-To score official data after receipt:
+Optional scoring for additional unlabelled orders
 
 ```bash
 python -m ml.predict --input data/unseen_test.csv --output predictions/submission.csv

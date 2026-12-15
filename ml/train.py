@@ -14,7 +14,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 from xgboost import XGBRegressor
 
-from ml.evaluation import calibrate, diagnostics, stress_cases
+from ml.evaluation import calibrate, diagnostics, stress_cases, completed_before, calibration_table, radii
 from ml.history import fit_history, attach_history, COLS
 
 TARGET = "actual_delivery_time_min"
@@ -93,6 +93,7 @@ def main():
     assert train.order_timestamp.max() <= val.order_timestamp.min()
     assert val.order_timestamp.max() <= test.order_timestamp.min()
     history, cutoff = fit_history(train)
+    train = completed_before(train, val)
     train = attach_history(train, history)
     val, test, festival = [attach_history(d, history) for d in [val, test, festival]]
     candidates = {
@@ -132,6 +133,9 @@ def main():
     )
     split = max(1, len(val) * 2 // 3)
     val, calibration = val.iloc[:split], val.iloc[split:]
+    if len(calibration):
+        val = completed_before(val, calibration)
+        calibration = completed_before(calibration, test)
     scores = {}
     challengers = {}
     best = best_name = None
@@ -140,7 +144,7 @@ def main():
     # Hold training rows fixed when measuring the value of rider history.
     from sklearn.base import clone
 
-    plain = pipeline(clone(candidates["xgboost"]))
+    plain = pipeline(clone(candidates["xgboost"]), numeric=[c for c in NUM if c not in COLS])
     plain.fit(features(train.drop(columns=COLS)), train[TARGET])
     challengers["xgboost_without_history"] = float(
         mean_absolute_error(
@@ -178,11 +182,12 @@ def main():
     history.to_csv(a.output / "history.csv", index=False)
     joblib.dump(best, a.output / "model.joblib")
     radius = None
+    groups = {}
     if len(calibration):
-        residuals = abs(
-            calibration[TARGET] - best.predict(features(calibration)).clip(min=0)
-        )
+        estimates = best.predict(features(calibration)).clip(min=0)
+        residuals = abs(calibration[TARGET] - estimates)
         radius = calibrate(residuals)
+        groups = calibration_table(calibration, estimates)
     results = {
         "data_source": "synthetic",
         "validation_mae": scores,
@@ -198,6 +203,7 @@ def main():
         "history_protocol": "Last 20 completed training orders strictly before each prediction",
         "baseline_minutes": baseline,
         "radius_80": radius,
+        "calibration_groups": groups,
         "slices": {},
         "splits": {},
     }
@@ -215,7 +221,8 @@ def main():
         }
     for name, df in [("test", test), ("festival", festival)]:
         pred = best.predict(features(df)).clip(min=0)
-        metrics = diagnostics(df[TARGET], pred, radius)
+        widths = radii(df, groups, radius)
+        metrics = diagnostics(df[TARGET], pred, widths)
         metrics["baseline_mae"] = float((df[TARGET] - baseline).abs().mean())
         results["slices"][name] = metrics
         results[name + "_mae"] = metrics["mae"]
@@ -227,7 +234,7 @@ def main():
         else:
             for scenario, shock in stress_cases(df).items():
                 results["slices"][scenario] = diagnostics(
-                    df[TARGET] + shock, pred, radius
+                    df[TARGET] + shock, pred, widths
                 )
     (a.output / "metrics.json").write_text(json.dumps(results, indent=2))
     print(json.dumps(results, indent=2))

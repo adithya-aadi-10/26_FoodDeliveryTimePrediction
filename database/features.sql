@@ -21,24 +21,25 @@ LEFT JOIN LATERAL (
     FROM (
         SELECT
             AVG(p.actual_delivery_time_min) OVER (
-                ORDER BY p.order_timestamp, p.order_id
+                ORDER BY p.completed_at, p.order_id
                 ROWS BETWEEN 19 PRECEDING AND CURRENT ROW
             ) AS rider_previous_20_mean,
             COUNT(*) OVER (
-                ORDER BY p.order_timestamp, p.order_id
+                ORDER BY p.completed_at, p.order_id
                 ROWS BETWEEN 19 PRECEDING AND CURRENT ROW
             ) AS rider_history_count,
             ROW_NUMBER() OVER (
-                ORDER BY p.order_timestamp DESC,p.order_id DESC
+                ORDER BY p.completed_at DESC,p.order_id DESC
             ) AS latest_row
         FROM (
-            SELECT order_id,order_timestamp,actual_delivery_time_min
+            SELECT order_id, actual_delivery_time_min,
+                   order_timestamp + actual_delivery_time_min * interval '1 minute' AS completed_at
             FROM orders
             WHERE rider_id=o.rider_id
               AND order_timestamp < o.order_timestamp
               AND actual_delivery_time_min IS NOT NULL
               AND order_timestamp + actual_delivery_time_min * interval '1 minute' < o.order_timestamp
-            ORDER BY order_timestamp DESC,order_id DESC
+            ORDER BY completed_at DESC,order_id DESC
             LIMIT 20
         ) p
     ) w

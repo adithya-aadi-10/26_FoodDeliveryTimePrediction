@@ -1,102 +1,134 @@
 {
   "data_source": "synthetic",
   "validation_mae": {
-    "median": 9.174280199999998,
-    "random_forest": 2.5295811007309825,
-    "xgboost": 2.442939318910599,
-    "random_forest_deep": 2.5299077152837985,
-    "xgboost_tuned": 2.4420732449192046
+    "median": 9.169399411423196,
+    "random_forest": 2.5292057329616324,
+    "xgboost": 2.4430379035622694,
+    "random_forest_deep": 2.529581266159504,
+    "xgboost_tuned": 2.4420477111453502
   },
   "validation_experiments": {
-    "xgboost_without_history": 2.4419130007465366,
-    "catboost": 2.4336351447152116,
-    "lightgbm": 2.4430010803839592
+    "xgboost_without_history": 2.442045085907975,
+    "catboost": 2.432497452852917,
+    "lightgbm": 2.4424646853743055
   },
   "selected_model": "xgboost_tuned",
   "history_cutoff": "2026-05-07 01:46:59+00:00",
-  "training_rows": 350000,
-  "validation_rows": 50000,
+  "training_rows": 349951,
+  "validation_rows": 49951,
   "test_rows": 75000,
   "festival_rows": 50000,
   "history_events": 349951,
   "history_window": 20,
   "history_protocol": "Last 20 completed training orders strictly before each prediction",
-  "baseline_minutes": 28.11,
-  "radius_80": 3.8963699340820312,
+  "baseline_minutes": 28.1,
+  "radius_80": 3.900173034667972,
+  "calibration_groups": {
+    "High_long": {
+      "radius": 4.169456176757819,
+      "late_over_5": 0.06797235023041474,
+      "count": 868
+    },
+    "High_shorter": {
+      "radius": 3.8738174438476562,
+      "late_over_5": 0.049528301886792456,
+      "count": 4240
+    },
+    "Low_long": {
+      "radius": 3.974106597900388,
+      "late_over_5": 0.0457516339869281,
+      "count": 1377
+    },
+    "Low_shorter": {
+      "radius": 3.8536591339111332,
+      "late_over_5": 0.049751929437706725,
+      "count": 7256
+    },
+    "Medium_long": {
+      "radius": 3.99395751953125,
+      "late_over_5": 0.05767195767195767,
+      "count": 1890
+    },
+    "Medium_shorter": {
+      "radius": 3.9017652893066384,
+      "late_over_5": 0.04916273078574496,
+      "count": 9316
+    }
+  },
   "slices": {
     "test": {
       "orders": 75000,
-      "mae": 2.4399259053128564,
-      "rmse": 3.0767863537540436,
-      "median_error_abs": 2.0562410545349126,
-      "p90_error_abs": 5.021259056091312,
-      "within_5": 0.8985333333333333,
-      "underestimated": 0.5003066666666667,
-      "late_over_10": 0.0009866666666666667,
-      "coverage": 0.7984,
-      "baseline_mae": 9.197119599999999
+      "mae": 2.437417868578085,
+      "rmse": 3.073317065626908,
+      "median_error_abs": 2.0577802658081046,
+      "p90_error_abs": 5.012097106933594,
+      "within_5": 0.89904,
+      "underestimated": 0.5001733333333334,
+      "late_over_10": 0.0010133333333333333,
+      "coverage": 0.799,
+      "baseline_mae": 9.197111599999998
     },
     "festival": {
       "orders": 50000,
-      "mae": 2.4805434094013217,
-      "rmse": 3.1261875547770748,
-      "median_error_abs": 2.092930526733399,
-      "p90_error_abs": 5.114794052124022,
-      "within_5": 0.89228,
-      "underestimated": 0.51546,
-      "late_over_10": 0.00148,
-      "coverage": 0.79164,
-      "baseline_mae": 12.286521400000002
+      "mae": 2.480590938462829,
+      "rmse": 3.1247744624172458,
+      "median_error_abs": 2.0909342575073246,
+      "p90_error_abs": 5.109750885009764,
+      "within_5": 0.8926,
+      "underestimated": 0.51516,
+      "late_over_10": 0.00136,
+      "coverage": 0.7929,
+      "baseline_mae": 12.292123399999998
     },
     "kitchen_backlog": {
       "orders": 50000,
-      "mae": 3.7889046747027995,
-      "rmse": 4.959968791107245,
-      "median_error_abs": 2.990530844538039,
-      "p90_error_abs": 8.123670077555934,
-      "within_5": 0.72334,
-      "underestimated": 0.70166,
-      "late_over_10": 0.05264,
-      "coverage": 0.61466
+      "mae": 3.7848098576622053,
+      "rmse": 4.953919427083151,
+      "median_error_abs": 2.9852226131811754,
+      "p90_error_abs": 8.129244805444351,
+      "within_5": 0.72418,
+      "underestimated": 0.70048,
+      "late_over_10": 0.05198,
+      "coverage": 0.61718
     },
     "rider_shortage": {
       "orders": 50000,
-      "mae": 4.391139333530388,
-      "rmse": 6.56866322449562,
-      "median_error_abs": 2.899135904506714,
-      "p90_error_abs": 10.032147154448005,
-      "within_5": 0.71752,
-      "underestimated": 0.6663,
-      "late_over_10": 0.1004,
-      "coverage": 0.61934
+      "mae": 4.392180526769341,
+      "rmse": 6.568172517664299,
+      "median_error_abs": 2.9108485195644835,
+      "p90_error_abs": 10.020844382705729,
+      "within_5": 0.71728,
+      "underestimated": 0.6664,
+      "late_over_10": 0.10016,
+      "coverage": 0.62052
     },
     "combined": {
       "orders": 50000,
-      "mae": 6.042350813974496,
-      "rmse": 8.429494743340307,
-      "median_error_abs": 4.267634800732738,
-      "p90_error_abs": 13.558597152814867,
-      "within_5": 0.55956,
-      "underestimated": 0.7956,
-      "late_over_10": 0.18592,
-      "coverage": 0.46506
+      "mae": 6.038941571051251,
+      "rmse": 8.426078314429748,
+      "median_error_abs": 4.267916181658979,
+      "p90_error_abs": 13.56422877809902,
+      "within_5": 0.5594,
+      "underestimated": 0.79488,
+      "late_over_10": 0.18508,
+      "coverage": 0.4674
     }
   },
   "splits": {
     "fit": {
-      "rows": 350000,
+      "rows": 349951,
       "start": "2026-01-01 00:00:13",
-      "end": "2026-05-07 01:46:59"
+      "end": "2026-05-07 01:32:52"
     },
     "selection": {
-      "rows": 50000,
+      "rows": 49951,
       "start": "2026-05-07 01:47:04",
-      "end": "2026-05-24 22:26:34"
+      "end": "2026-05-24 22:09:27"
     },
     "calibration": {
-      "rows": 25000,
+      "rows": 24947,
       "start": "2026-05-24 22:29:26",
-      "end": "2026-06-02 23:00:56"
+      "end": "2026-06-02 22:46:50"
     },
     "test": {
       "rows": 75000,
@@ -109,6 +141,6 @@
       "end": "2026-12-26 23:48:59"
     }
   },
-  "test_mae": 2.4399259053128564,
-  "festival_mae": 2.4805434094013217
+  "test_mae": 2.437417868578085,
+  "festival_mae": 2.480590938462829
 }

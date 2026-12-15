@@ -1,0 +1,12 @@
+{
+  "source_rows": 145799,
+  "adaptation_rows": 2000,
+  "test_rows": 6276,
+  "cutoff": "09-09 09:10",
+  "parcel_mae_minutes": {
+    "target_median": 105.28441682600382,
+    "source_only": 146.4364224279512,
+    "target_only": 106.49445480446363,
+    "continued_boosting": 133.76440116742222
+  }
+}

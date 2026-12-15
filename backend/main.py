@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from ml.history import attach_history
 from ml.train import features
+from ml.evaluation import risk_group
 
 log = logging.getLogger("routeiq")
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
@@ -170,7 +171,8 @@ def predict(order: Order):
     values, frame = score([order])
     model, _, metrics = ready()
     prediction = values[0]
-    radius = metrics.get("radius_80")
+    group = metrics.get("calibration_groups", {}).get(risk_group(frame).iloc[0], {})
+    radius = group.get("radius", metrics.get("radius_80"))
     logging.info(
         "ETA model=%s history=%s",
         metrics["selected_model"],
@@ -178,6 +180,8 @@ def predict(order: Order):
     )
     return {
         "predicted_delivery_time_min": round(prediction, 2),
+        "similar_orders_late_over_5": group.get("late_over_5"),
+        "calibration_count": group.get("count"),
         "interval_80": [
             round(max(0, prediction - radius), 2),
             round(prediction + radius, 2),

@@ -2,6 +2,41 @@
 
 import math
 import numpy as np
+import pandas as pd
+
+
+def completed_before(frame, next_period):
+    end = pd.to_datetime(frame.order_timestamp, utc=True) + pd.to_timedelta(
+        frame.actual_delivery_time_min, unit="m"
+    )
+    return frame.loc[end < pd.to_datetime(next_period.order_timestamp, utc=True).min()]
+
+
+def risk_group(frame):
+    return frame["traffic_level"].astype(str) + np.where(
+        frame.distance_km > 7, "_long", "_shorter"
+    )
+
+
+def calibration_table(frame, predictions):
+    errors = frame.actual_delivery_time_min - predictions
+    table = {}
+    for key, sample in errors.groupby(risk_group(frame)):
+        if len(sample) >= 100:
+            table[key] = {
+                "radius": calibrate(sample.abs()),
+                "late_over_5": float((sample > 5).mean()),
+                "count": len(sample),
+            }
+    return table
+
+
+def radii(frame, table, default):
+    if default is None:
+        return None
+    return risk_group(frame).map(
+        {key: item["radius"] for key, item in table.items()}
+    ).fillna(default).to_numpy()
 
 
 def calibrate(errors, coverage=0.8):

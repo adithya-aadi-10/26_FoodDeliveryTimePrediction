@@ -5,11 +5,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from ml.train import TARGET
+from ml.evaluation import completed_before
 
 
 def score(data, path):
     train = pd.read_csv(data / "train.csv")
-    baseline = train[TARGET].median()
+    baseline = completed_before(train, pd.read_csv(data / "validation.csv"))[TARGET].median()
     test = pd.read_csv(data / "test.csv").set_index("order_id", verify_integrity=True)
     predicted = pd.read_csv(path).set_index("order_id", verify_integrity=True)
     if list(predicted) != [

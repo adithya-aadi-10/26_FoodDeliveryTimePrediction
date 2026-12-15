@@ -1,6 +1,6 @@
 # Evaluation & error analysis
 
-**All results in this repository use synthetic data.** The event-history tables and festival scenario come from `data/generate.py` unless official files are supplied. The actual organiser hidden-test labels have never been accessible to this project.
+The food evaluation uses synthetic orders from data/generate.py. See DATA.md for the independent parcel experiment.
 
 ## Evaluation protocol
 1. Chronologically split the 500K historical synthetic orders into 70% training, 15% validation and 15% held-out test. Generate the festival-shift examples as a subsequent period.
@@ -55,6 +55,8 @@ For actionable, measured recommendations see `reports/operations.md` (generated)
 
 The CI measurements above are from main before this merge. The merged workflow reserves the last third of validation for calibration, reports the median baseline on the same test IDs and writes stress slices to models/metrics.json. Calibrated coverage can decline under disruption. Compare CatBoost and LightGBM with --research and use ml.simulation for the separate workload experiment.
 
-### Merged branch local run
+### Current evaluation
 
-The [full local metrics](metrics.json) cover 350,000 fit orders, 50,000 model-selection orders, 25,000 calibration orders, 75,000 held-out test orders and 50,000 festival orders. Tuned XGBoost scored **2.4399 minutes MAE** against **9.1971** for the median on the same held-out synthetic orders. Festival MAE was **2.4805 minutes**. The nominal 80% range covered **79.84%** of held-out test orders and **46.51%** under the combined synthetic disruption.
+After excluding unfinished orders, 349,951 orders fit the models, 49,951 selected candidates and 24,947 calibrated the ranges. Tuned XGBoost reached 2.4374 minutes MAE on all 75,000 test orders versus 9.1971 for the training median. Festival MAE was 2.4806. See [metrics](metrics.json).
+
+Each traffic category is split by distance above or below 7 km (7 included in the shorter group). Groups with at least 100 calibration observations use their own 80% absolute residual quantile and report the observed fraction arriving over five minutes later than predicted. Smaller groups use the global radius. This is a historical group statistic. Coverage reached 79.90% on ordinary test orders and 46.74% under simulated combined disruption.

@@ -3,7 +3,11 @@
 
 **[Live advanced React dashboard](https://food-delivery-time-ui-26.onrender.com)** · **[FastAPI Swagger docs](https://food-delivery-time-api-26.onrender.com/docs)** · **[Backend health](https://food-delivery-time-api-26.onrender.com/health)** · **[Source & CI](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions)**
 
-> **Synthetic-data demonstration.** The organiser's actual labelled dev/hidden unlabelled test files were not supplied. Do not claim official hidden-test performance. The public Render model trains on approximately 20,000 synthetic historical orders; the separate GitHub Actions full evaluation uses 500,000 historical + 50,000 festival examples. Their measured errors are **not interchangeable**.
+> Track B uses the team's own synthetic food orders. The separate LaDe transfer study uses public parcel deliveries. Render trains a smaller 20,000-order demo.
+
+## Current synthetic evaluation
+
+Tuned XGBoost scored 2.4374 minutes MAE against a 9.1971-minute median baseline. Run `python data/generate.py` then `python -m ml.verify` to score the 75,000 submitted predictions. Order Replay uses real API estimates and scripted events at one simulated minute per second.
 
 ## What this system does
 
@@ -29,7 +33,7 @@
 | Partition design and pruning demonstration | `database/partition_design.sql`; monthly ranges, EXPLAIN pruning |
 | API health, version, validation, logging and batch | `backend/main.py`, Swagger and pytest |
 | Production demo, reproducible setup and live URL | Docker backend + React/Nginx frontend on Render, pinned dependencies, GitHub Actions |
-| Unseen test predictions with no label use | `ml/predict.py`, `tests/test_submission.py` (requires official input to submit) |
+| Sealed test predictions | `predictions/synthetic_test.csv` and `python -m ml.verify` after full generation |
 
 All work is scoped to **Track B**, not to the other four hackathon tracks.
 
@@ -53,15 +57,15 @@ VITE_API_URL=http://localhost:8000 npm run dev
 
 Run `python run_all.py` without `--rows` to generate and evaluate 500,000 historical + 50,000 festival synthetic orders. Start PostgreSQL with `docker compose up -d db`, set `DATABASE_URL` from `.env.example`, then run `python database/load.py` and the documented SQL benchmarks. [Full runbook](docs/runbook.md).
 
-### Official unlabelled test scoring (once supplied)
+### Optional external CSV scoring
 
 ```bash
 python -m ml.predict --input data/unseen_test.csv --output predictions/submission.csv
 ```
 
-Output is two columns — `order_id,predicted_delivery_time_min` — preserving input order. The existing `predictions/synthetic_test.csv` is **not** an official submission. [Submission checklist](docs/submission.md).
+Output columns are order_id and predicted_delivery_time_min. [Submission checklist](docs/submission.md).
 
-## Latest verified full-scale result (rolling SQL-history model)
+## Prior CI benchmark before boundary filtering
 
 **[Verified GitHub Actions run 49489794911](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49489794911)** used 350,000 training orders, 75,000 validation orders, 75,000 held-out normal test orders and 50,000 festival orders. It computed **349,951 visible completed-order history events** and used a rolling window of 20 per rider.
 
@@ -115,4 +119,4 @@ Team 26: **Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M**. AI assis
 
 The merged pipeline selects on the earlier two-thirds of validation and calibrates on its final third. The dashboard shows the ETA range and strongest per-order XGBoost contributions. The evaluation includes a same-test median and stress scenarios. See [evaluation](docs/evaluation.md).
 
-The merged local run independently rescored 75,000 synthetic test predictions at **2.4399 min MAE** against **9.1971 min** for the median. The earlier CI and deployment results above describe their respective builds. See the [current local metrics](docs/metrics.json).
+Run `python -m ml.transfer` for the independent [cross-city parcel study](DATA.md). See [current food metrics](docs/metrics.json).

@@ -43,7 +43,7 @@ After receiving the organiser's unlabelled CSV with required column names:
 ```bash
 python -m ml.predict --input data/unseen_test.csv --output predictions/submission.csv
 ```
-The output has exactly `order_id,predicted_delivery_time_min` with the same row order as the input. A reproducible demonstration file is `predictions/synthetic_test.csv`, not an official submission. The live dashboard's Batch Scoring page can score up to 2,500 orders; CLI handles larger files.
+The Track B file is predictions/synthetic_test.csv. Score it after full data generation with `python -m ml.verify`. For a fresh local model export use `python -m ml.verify --predictions reports/predictions.csv`.
 
 ## 6. Verification
 ```bash

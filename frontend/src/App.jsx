@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import BatchScoring from "./BatchScoring.jsx";
+import LiveReplay from "./LiveReplay.jsx";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3,
   CheckCircle2, ChevronRight, Clock3, CloudRain, Database, Download,
@@ -41,6 +42,7 @@ const DEFAULT = {
 const NAV = [
   { id: "studio", label: "Prediction Studio", icon: LayoutDashboard },
   { id: "scenarios", label: "Scenario Explorer", icon: BarChart3 },
+  { id: "replay", label: "Order Replay", icon: Clock3 },
   { id: "batch", label: "Batch Scoring", icon: Database },
   { id: "insights", label: "Model Insights", icon: Layers },
   { id: "system", label: "System Health", icon: Activity }
@@ -402,7 +404,10 @@ export default function App() {
                 <div className="result-eyebrow">Estimated delivery time</div>
                 <div className="result-number">{formatMinutes(prediction)}<span>MIN</span></div>
                 <div className="arrival-pill"><Clock3 size={16}/> Expected arrival · {arrival}</div>
-                {predictionDetails?.interval_80 && <p>Estimated delivery window · {predictionDetails.interval_80.map(formatMinutes).join("–")} min</p>}
+                {predictionDetails?.interval_80 && <p>80% delivery window · {predictionDetails.interval_80.map(formatMinutes).join("–")} min</p>}
+                {predictionDetails?.similar_orders_late_over_5 != null && <p>
+                  {(predictionDetails.similar_orders_late_over_5 * 100).toFixed(1)}% of {predictionDetails.calibration_count} similar synthetic orders arrived over 5 min later than estimated.
+                </p>}
                 <div className="result-graph" aria-hidden="true"><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/></div>
               </div>
               <div className="result-details">
@@ -465,6 +470,7 @@ export default function App() {
         }
       </>}
 
+      {view === "replay" && <LiveReplay api={API_URL}/>}
       {view === "batch" && <BatchScoring />}
 
       {view === "insights" && <>
