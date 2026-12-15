@@ -1,0 +1,27 @@
+name: React frontend build
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - 'backend/main.py'
+      - '.github/workflows/frontend-build.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'backend/main.py'
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install exact React dependencies
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+      - name: Verify production React build
+        working-directory: frontend
+        run: npm run build
+      - name: Compile Python backend
+        run: python -m py_compile backend/main.py
