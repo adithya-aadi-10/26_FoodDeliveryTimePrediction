@@ -130,7 +130,7 @@ flowchart LR
   style F fill:#29424a,stroke:#82d4db,color:#fff
 ```
 
-[Read DATA.md](DATA.md) · [Leakage protocol](docs/evaluation.md) · [Known gaps and assumptions](docs/limitations.md)
+[Read DATA.md](DATA.md) · [Leakage protocol](docs/evaluation.md) · [Data realism and failure modes](docs/data-realism.md) · [Known limits](docs/limitations.md)
 
 ## Model comparison and evaluation
 
@@ -236,7 +236,7 @@ No assistant can honestly create independent human commits, verify teammates' un
 
 | Engineering | Research & handoff |
 |:--|:--|
-| [Architecture](docs/architecture.md) | [Evaluation and error analysis](docs/evaluation.md) |
+| [Architecture](docs/architecture.md) | [Evaluation and error analysis](docs/evaluation.md) · [Realism audit](docs/data-realism.md) |
 | [SQL schema, indexes and partitioning](docs/data-model.md) | [DATA.md](DATA.md) |
 | [API reference](docs/api.md) | [Operations recommendations](docs/operations-recommendations.md) |
 | [Full runbook](docs/runbook.md) | [Known limitations](docs/limitations.md) |
