@@ -6,6 +6,7 @@ import joblib
 import pandas as pd
 from sklearn.inspection import permutation_importance
 from ml.train import features, TARGET
+from ml.history import attach_history
 
 def main():
     p=argparse.ArgumentParser()
@@ -15,7 +16,8 @@ def main():
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
     model=joblib.load(a.model)
-    val=pd.read_csv(a.data/"validation.csv")
+    history=pd.read_csv(a.model.parent/"history.csv")
+    val=attach_history(pd.read_csv(a.data/"validation.csv"),history)
     sample=val.sample(min(5000,len(val)),random_state=42)
     x=features(sample)
     importance=permutation_importance(model,x,sample[TARGET],scoring="neg_mean_absolute_error",n_repeats=5,random_state=42,n_jobs=1)
@@ -24,7 +26,7 @@ def main():
     segments=[]
     summary={}
     for name in ["test","festival"]:
-        df=pd.read_csv(a.data/f"{name}.csv")
+        df=attach_history(pd.read_csv(a.data/f"{name}.csv"),history)
         df["absolute_error"]=(df[TARGET]-model.predict(features(df)).clip(min=0)).abs()
         summary[name+"_mae"]=float(df.absolute_error.mean())
         for col in ["traffic_level","weather","city_zone","vehicle_type","active_orders"]:
