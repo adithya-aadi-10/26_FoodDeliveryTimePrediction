@@ -12,3 +12,9 @@
 10. **Database benchmark.** PostgreSQL query plans are from ephemeral CI; costs and timings are specific to the sample and runner. Partitioning is demonstrated on a secondary table, not used for the live API.
 
 The delivery window uses a traffic and distance group radius with a global fallback for sparse groups. Distribution shifts can lower its coverage. Scripted replay and queue delays measure sensitivity under stated assumptions.
+
+## Holdout and reproducibility caveat
+
+The original 75K synthetic test set was repeatedly evaluated during development, so it must not be described as never viewed afterward. A **separately seeded and later-dated 40K-event 2027 confirmation** was pre-registered in commit `308db793` before its first evaluation and is scored without using its labels in training or model selection. Since it still uses `data/generate.py` as its generating family, strong scores can overstate transfer to independent cities, restaurants and real operations. The separate real parcel-transfer study reports a negative result and is not food-delivery validation.
+
+The advanced dashboard's order replay runs **scripted simulation**, not real dispatch telemetry. The PostgreSQL 550K-order table is a benchmark/offline source; the public API serves a frozen history snapshot, not live rider states. Docker Compose's demo is smaller than the full offline evaluation.
