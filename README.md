@@ -46,7 +46,7 @@ Single CI benchmark run; cache and hardware effects are not controlled. Offline 
 - **Deployment builds:** FastAPI Docker image trains on **20,000 synthetic records** at build time; the 550,000-record GitHub Actions evaluation is separate. Do not conflate the model performance figures: large-scale 2.4444-minute MAE is *not* verified as the live service MAE.
 - **Inputs:** optional rider ID enables frozen rider-history lookup, which is computed from early training records. It does not query live operational rider outcomes. No real order data is used.
 
-### Verified public browser-to-API test
+### Historical Streamlit browser-to-API test (superseded by React)
 [GitHub Actions run 49484515081](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49484515081) passed on 15 Dec 2026: backend GET /health HTTP 200, POST /predict HTTP 200 returning 28.13 min for the sample order, Streamlit GET /_stcore/health HTTP 200, and Chromium opened the Streamlit form, submitted it and confirmed estimated delivery time rendered. [Browser screenshot artifact](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49484515081/artifacts/16853630844). Free hosting may cold-start after inactivity.
 
 ## RouteIQ — Advanced React Dashboard
@@ -61,3 +61,8 @@ The production frontend has been rebuilt using **React 18 + Vite + Recharts + Lu
 **Important:** No delivery-map navigation or production dispatch system is included. The full-scale offline evaluation MAE is not the accuracy of the smaller separately trained live demonstration model. Generated scenario differences are model sensitivities, not causal estimates.
 
 [React frontend production build workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/frontend-build.yml) · [Live browser E2E workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/live-smoke.yml)
+
+### Verified advanced React end-to-end test — 15 December 2026
+[Successful live Chromium workflow run](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49486921889) confirms HTTP 200 for the FastAPI and React health checks, a positive prediction, production React rendering, interactive prediction submission, live what-if scenario comparisons, downloadable CSV export, and Model Insights navigation. [View browser screenshots](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49486921889/artifacts/16852979722).
+
+The React build and backend Python syntax verification also passed in [GitHub Actions](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/frontend-build.yml). The new dashboard is currently served from https://food-delivery-time-ui-26.onrender.com.
