@@ -8,11 +8,13 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from ml.train import features
+from ml.history import attach_history
 
 app=FastAPI(title="Food Delivery Intelligence",version="0.1.0")
 MODEL=Path(os.getenv("MODEL_PATH","models/model.joblib"))
 
 class Order(BaseModel):
+    rider_id: int | None = Field(default=None,gt=0)
     order_timestamp: datetime
     distance_km: float=Field(gt=0,le=100)
     preparation_time_min: float=Field(ge=0,le=180)
@@ -45,5 +47,6 @@ def predict(order:Order):
         model=load_model()
     except Exception:
         raise HTTPException(503,"Model unavailable")
-    x=features(pd.DataFrame([order.model_dump()]))
+    history=pd.read_csv(MODEL.parent/"history.csv")
+    x=features(attach_history(pd.DataFrame([order.model_dump()]),history))
     return {"predicted_delivery_time_min":round(max(0,float(model.predict(x)[0])),2)}
