@@ -4,3 +4,6 @@ models/*.joblib
 reports
 .env
 __pycache__
+.venv
+predictions
+models

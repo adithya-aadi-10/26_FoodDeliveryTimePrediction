@@ -28,6 +28,7 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements-runtime.txt
       - run: python run_all.py
+      - run: python -m ml.verify
       - run: python database/load.py
       - name: Benchmark indexes
         run: |
@@ -46,4 +47,4 @@ jobs:
             models/history.csv
             models/model.joblib
             reports/
-            predictions/synthetic_test.csv
+            reports/predictions.csv

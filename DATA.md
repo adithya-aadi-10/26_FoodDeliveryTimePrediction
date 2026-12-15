@@ -1,22 +1,11 @@
-# Data Protocol
+# Synthetic order data
 
-The repository currently contains no training data and no official competition dataset.
+Run `python data/generate.py` to generate 500,000 orders (seed 42) and 50,000 later festival orders (seed 43). No customer records are used. The generator and chronological split entered Git in e0c43e2 before training code in 23d04a2.
 
-## Expected inputs
-order_id, rider_id (for history windows), order_timestamp, distance_km, preparation_time_min, weather, traffic_level, rider_rating, active_orders, vehicle_type, city_zone.
+Order and rider IDs identify events and rider histories. Inputs include timestamp, distance in km, estimated preparation minutes, weather, traffic, rider rating, active orders, vehicle and zone. The label is actual_delivery_time_min. Timestamps use a single local clock.
 
-Target: actual_delivery_time_min.
+The first 350,000 orders supply training data. Only deliveries completed before March 4 2026 at 23:59:05 supply rider history. The remaining 175,000 training orders fit the estimators. Of 75,000 validation orders, 50,000 select candidates and 25,000 calibrate the interval. The final 75,000 orders (June 2 at 23:01:09 through June 29 at 23:59:26) form the original 15% holdout. Previous versions have reported results on this holdout. Reserve a new future period for independent confirmation after further development.
 
-The exact column names and available fields must be checked against the organizers' dataset or finalized synthetic-data schema.
+The generator adds preparation, travel, rain, load, rating and Gaussian noise with a 3-minute standard deviation. Distance follows a clipped gamma distribution. Vehicle determines nominal speed. Traffic increases during peaks and in urban zones. Festival orders increase preparation, traffic and workload. Rider ratings are regenerated with the festival seed. The same preparation number enters both the label formula and the features, making prediction unusually easy.
 
-## Plan
-1. Preserve provenance, generation logic and a fixed random seed if using synthetic data.
-2. Order observations chronologically and seal at least 15% as a test set **before model selection**, if required by the track PDF.
-3. Train on earlier orders only; use separate chronological validation data.
-4. Never use observed delivery time of the current/future order in features available at prediction time.
-5. For rider or zone history features, use explicitly past-only SQL windows.
-6. Evaluate baseline and competing models with MAE (minutes).
-7. Record performance on festival-shift and high-traffic slices if such data exists.
-8. Do not make claims about official test-set performance without verified labels.
-
-If the organizers supply hidden/unlabelled data, respect the official split and submission format.
+The development-only stage experiment uses seed 2028 and the last 50,000 training rows. The final fifth has increased demand and reduced rider supply. Order counts and available riders are sampled proxies. The simulator adds kitchen queues, overlapping rider pickup, and rare handover delays. It creates no changes to the holdout.

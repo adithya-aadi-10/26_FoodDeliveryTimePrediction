@@ -14,3 +14,8 @@ venv/
 .DS_Store
 .coverage
 htmlcov/
+data/generated/
+models/history.csv
+models/metrics.json
+reports/
+catboost_info/
