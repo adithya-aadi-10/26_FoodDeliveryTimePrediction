@@ -1,13 +1,16 @@
-# AI Tool Usage
+# AI usage and contribution record
 
-This document must reflect actual tool use and actual errors caught by the team.
+ChatGPT generated the initial scaffold, synthetic generator, SQL scripts, ML training and explainability code, API, UI, tests, CI and documentation at the repository owner's direction.
 
-## Tools
-- ChatGPT — initial project planning, documentation scaffold and proposed file structure.
+Verified evidence: full evaluation run 49471715654 completed successfully on synthetic data. Six tests passed.
 
-## Three AI mistakes and corrections (required for final submission)
-1. **Pending:** describe a real AI-generated mistake, how it was discovered, the correction and code/commit reference.
-2. **Pending:** describe a real AI-generated mistake, how it was discovered, the correction and code/commit reference.
-3. **Pending:** describe a real AI-generated mistake, how it was discovered, the correction and code/commit reference.
+## Review findings
+- Earlier documentation implied execution readiness before dependencies and tests existed. Runtime dependencies and CI were subsequently added.
+- Initial model selection compared only one configuration per model family. Additional validation-only configurations were added in commit 9c11a216da1a0673f9388f9521285d7e43a22593.
+- SQL historical features were initially separate from the ML pipeline. This is an integration gap, not a verified correction yet.
 
-Do not fabricate examples; update this record while implementing and debugging.
+These findings were identified during AI-assisted development; they are not claims of independent student debugging.
+
+## Individual contributions
+Team members: Varshenee Thiruvenkatam, Katamoni Adithya, Sai Kishen K M.
+Adithya directed the project and requested AI-assisted implementation. Individual technical contributions and independently caught AI mistakes must be recorded by each member based on actual work and commits. No equal-contribution claim is made.
