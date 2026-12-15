@@ -69,3 +69,26 @@ GitHub Actions additionally runs: full 550K-row PostgreSQL evaluation, partition
 ## Optional research experiments
 
 Install with `python -m pip install -r requirements-research.txt`. Run `python -m ml.train --research` for optional validation challengers and `python -m ml.simulation` for the separate workload and delivery-stage experiment. Verify fresh predictions with `python -m ml.verify --predictions reports/predictions.csv`.
+
+## One-command packaged local stack
+
+The repository now includes three Compose services: PostgreSQL, the training-at-build-time FastAPI demo, and the production-built React/Nginx dashboard. From a fresh clone with Docker installed:
+
+```bash
+docker compose --profile app up --build -d
+# React: http://localhost:8501
+# API docs: http://localhost:8000/docs
+# PostgreSQL: 127.0.0.1:5432
+```
+
+The image trains a **20K synthetic demo**; it is not the full 550K-order benchmark. Docker Compose's dashboard build argument points the browser to your **localhost API**, and the API's CORS allowlist includes localhost:8501. To stop: `docker compose --profile app down`.
+
+Independent later-period confirmation, after the full 500K training run:
+```bash
+python -m data.sealed_confirmation
+python -m ml.confirm_future
+```
+
+Read `data/generated/future_confirmation/manifest.json` (ignored local storage), `reports/future_confirmation.json` and `predictions/future_confirmation.csv`. Do not tune against the confirmation labels.
+
+For the kickoff's new data-layer requirement, the full-evaluation workflow runs `database/new_requirement.sql` **after** the indexes and saves `reports/new_requirement_plan.txt`. This festival high-traffic hourly query deliberately reuses the existing `(city_zone, order_timestamp)` index where selective; no speculative new index or table is added.
