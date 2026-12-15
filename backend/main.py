@@ -48,5 +48,7 @@ def predict(order:Order):
     except Exception:
         raise HTTPException(503,"Model unavailable")
     history=pd.read_csv(MODEL.parent/"history.csv")
+    if order.rider_id is None:
+        history=history.iloc[:0]
     x=features(attach_history(pd.DataFrame([order.model_dump()]),history))
     return {"predicted_delivery_time_min":round(max(0,float(model.predict(x)[0])),2)}
