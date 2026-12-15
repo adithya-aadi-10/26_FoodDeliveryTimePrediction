@@ -43,6 +43,7 @@ def main():
     assert train.order_timestamp.max() <= val.order_timestamp.min()
     assert val.order_timestamp.max() <= test.order_timestamp.min()
     candidates={"median":DummyRegressor(strategy="median"),"random_forest":RandomForestRegressor(n_estimators=60,max_depth=14,min_samples_leaf=5,n_jobs=4,random_state=42),"xgboost":XGBRegressor(n_estimators=250,max_depth=6,learning_rate=.08,tree_method="hist",n_jobs=4,random_state=42)}
+    candidates.update({"random_forest_deep":RandomForestRegressor(n_estimators=80,max_depth=20,min_samples_leaf=3,n_jobs=4,random_state=42),"xgboost_tuned":XGBRegressor(n_estimators=400,max_depth=8,learning_rate=.05,subsample=.9,colsample_bytree=.9,tree_method="hist",n_jobs=4,random_state=42)})
     scores={}; best=None; best_name=None
     for name,model in candidates.items():
         fitted=pipeline(model).fit(features(train),train[TARGET])
