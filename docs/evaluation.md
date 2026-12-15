@@ -13,9 +13,30 @@
 
 [GitHub Actions run 49477781389](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49477781389) selected XGBoost with 2.4444 min normal test MAE and 2.4855 min festival MAE on 550K generated orders (including 50K festival). This is a **previous model variant**, not the newer completed-order SQL rolling-window implementation.
 
-## Current results
+## Current verified rolling-history results
 
-The latest model must be evaluated with the updated `ml/history.py`. Its metrics are produced by the [full evaluation workflow](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/workflows/full.yml). Do not copy historical benchmark numbers into a report about this version until its run passes.
+**[Verified GitHub Actions run 49489794911](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49489794911)** used 350,000 training orders, 75,000 validation orders, 75,000 held-out normal test orders and 50,000 festival orders. It computed **349,951 visible completed-order history events** and used a rolling window of 20 per rider.
+
+| Configuration | Validation MAE (minutes) |
+| --- | ---: |
+| Median baseline | 9.1752 |
+| Random Forest | 2.5275 |
+| Deep Random Forest | 2.5275 |
+| XGBoost | 2.4407 |
+| **Tuned XGBoost (selected)** | **2.4385** |
+
+**Held-out normal test MAE: 2.4393 minutes. Festival test MAE: 2.4797 minutes.** These are from generated data, not real deliveries or organiser hidden labels. All 13 automated tests passed. The CSV scoring step exported 75,000 test predictions; schema/index and partition-pruning audit queries completed.
+
+Latest index timing sample (same 550K dataset):
+
+| SQL query | Before indexes | After indexes |
+| --- | ---: | ---: |
+| Rider/time range | 32.347 ms | 0.312 ms |
+| Zone/time range | 33.605 ms | 0.440 ms |
+
+Results are one CI run, subject to caching and query-selectivity variation. [Download full evaluation artifacts](https://github.com/adithya-aadi-10/26_FoodDeliveryTimePrediction/actions/runs/49489794911/artifacts/16854559983) (metrics, CSVs, SQL plans and operations report).
+
+
 
 ### Data-layer query evidence
 The previously verified 550K-order benchmark measured 31.350 ms → 0.275 ms for rider/time lookup and 32.749 ms → 0.443 ms for zone/time lookup. New CI runs additionally capture explicit SQL previous-20 rider features and monthly partition pruning, with raw EXPLAIN plans retained as artifacts. Timings are environment-dependent and not causally attributable without a controlled cache/warmup comparison.
